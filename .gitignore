@@ -9,9 +9,9 @@ __pycache__/
 *.tsbuildinfo
 next-env.d.ts
 # the private engine never lives here; these guard against a stray copy
-brain/
-scan/
-private/
+/brain/
+/scan/
+/private/
 *.private.*
 .claude/
 .engine/
