@@ -1,11 +1,11 @@
 # Never upload local secrets, data or any copy of the private engine
 .env*
 !.env.example
-data/
+/data/
 .engine/
-brain/
-scan/
-private/
+/brain/
+/scan/
+/private/
 *.private.*
 .claude/
 node_modules/
