@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Next.js-16-1b1a17?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
   <img src="https://img.shields.io/badge/AI-via%20Inference%20Switchboard-ff6a2b?style=flat-square" alt="AI via Inference Switchboard">
   <img src="https://img.shields.io/badge/engine-private-3aa66b?style=flat-square" alt="Engine: private">
-  <img src="https://img.shields.io/badge/status-step%203%20of%204-c98a00?style=flat-square" alt="Status: step 1 of 4">
+  <img src="https://img.shields.io/badge/status-v1-1f9d63-c98a00?style=flat-square" alt="Status: v1">
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@ Fastcut starts somewhere else: with how people actually decide. Most ads are jud
 - **The engine isn't in this repo.** The behavioural engine and the category scan are private (see below). Without them the app runs, but it can't write or test.
 - **The test is a pre-screen, not a forecast.** It compares and improves ads before real testing; it doesn't predict sales.
 - **The category scan reads public ad libraries through community tools.** They can stop working when the platforms change; Fastcut then falls back to links you can open yourself.
-- **Step 3 of 4.** Write ads, Write messages and Test an ad all work. Next: polish and hardening.
+- **v1.** Write ads, Write messages and Test an ad all work, on free AI models through the Switchboard (300 calls a day, a per-visitor limit, plain messages when it runs out).
 - **YouTube transcripts are pasted, not fetched.** YouTube doesn't let tools read transcripts, so a link brings the title and thumbnail and you paste the transcript. The tester reads words and timecodes, not pictures.
 - **Scores move a little between runs.** Each test averages two independent judgements; use the score to compare ads, not as a fixed grade.
 - **Scans are refreshed, not live.** Meta's Ad Library refuses requests from cloud servers, so category scans run where Meta allows them and are saved privately; the site reads the latest saved scan. A category with no saved scan is written from general knowledge, and the page says so.

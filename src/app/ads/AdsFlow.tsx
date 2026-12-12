@@ -68,6 +68,7 @@ export default function AdsFlow() {
   const inputRef = useRef<HTMLInputElement>(null);
   const idRef = useRef(0);
   const autoRef = useRef(false);
+  const [fixes, setFixes] = useState<{ title: string; fixes: string[] } | null>(null);
 
   const list = useMemo(() => [...(kit ? [] : BRAND_QS), ...AD_QS, ...(extra ? EXTRA_QS : [])], [kit, extra]);
   const nextQ = useMemo(() => list.find((q) => !(q.k in answers) && (!q.when || q.when(answers))), [list, answers]);
@@ -81,6 +82,7 @@ export default function AdsFlow() {
   useEffect(() => {
     const k = loadKit();
     setKit(k);
+    try { const f = localStorage.getItem("fastcut.fixes"); if (f) setFixes(JSON.parse(f)); } catch { /* ignore */ }
     try { const r = localStorage.getItem("fastcut.last"); if (r) { const p = JSON.parse(r); if (p?.takes?.length) { setResult(p.result ?? p); } } } catch { /* ignore */ }
     setReady(true);
   }, []);
@@ -88,6 +90,7 @@ export default function AdsFlow() {
   useEffect(() => {
     if (!ready || lines.length) return;
     push({ kind: "bot", text: kit ? `Using the ${kit.name} brand kit saved in this browser. Straight to the ad.` : "Hi, I'm Fastcut. First time here, so I'll start with four questions about the brand and save them as your brand kit. Next time we go straight to the ad." });
+    if (fixes) push({ kind: "bot", text: `I'm bringing the ${fixes.fixes.length} fixes from your test of "${fixes.title}". Every take will apply them: ${fixes.fixes.join(" · ")}` });
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ask the next question
@@ -161,7 +164,7 @@ export default function AdsFlow() {
     const k = kit ?? { name: (answers.brand || "").split(/[\s,.]/)[0], about: answers.brand, market: answers.market, size: answers.size, assets: answers.assets };
     return {
       brand: { name: k.name, about: k.about, market: k.market, size: k.size, assets: k.assets },
-      ad: { for: answers.for, who: answers.who, moment: answers.moment, barrier: answers.barrier, instead: answers.instead, job: answers.job, where: (answers.where || "").split(" + "), sound: answers.sound, claims: answers.claims, lead: answers.lead, end: answers.end, never: answers.never },
+      ad: { for: answers.for, who: answers.who, moment: answers.moment, barrier: answers.barrier, instead: answers.instead, job: answers.job, where: (answers.where || "").split(" + "), sound: answers.sound, claims: answers.claims, lead: answers.lead, end: answers.end, never: answers.never, fixes: fixes?.fixes },
     };
   }
 
@@ -199,7 +202,7 @@ export default function AdsFlow() {
       set(5, { state: "done", ct: `${takes.length} / ${takes.length}` });
       const res = { summary: d1.summary as SummaryView, takes, scan: sc, brief: b, answers };
       setResult(res as never);
-      try { localStorage.setItem("fastcut.last", JSON.stringify(res)); } catch { /* too big or private mode */ }
+      try { localStorage.setItem("fastcut.last", JSON.stringify(res)); localStorage.removeItem("fastcut.fixes"); } catch { /* too big or private mode */ }
       setTimeout(() => { setPhase("results"); window.scrollTo({ top: 0 }); }, 900);
     } catch (e) {
       const i = s.findIndex((x) => x.state === "doing");

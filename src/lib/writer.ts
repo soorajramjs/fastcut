@@ -1,6 +1,7 @@
 import "server-only";
 import { brain } from "./engine";
 import { ask, SwitchboardBusy, type Msg } from "./switchboard";
+import { clicheHits } from "./cliche";
 
 /**
  * Builds the prompts from the private brain and turns model output into takes.
@@ -9,7 +10,7 @@ import { ask, SwitchboardBusy, type Msg } from "./switchboard";
  */
 export type Brief = {
   brand: { name: string; about: string; market: string; size: string; assets: string };
-  ad: { for: string; who: string; moment: string; barrier?: string; instead?: string; job: string; where: string[]; sound?: string; claims: string; lead?: string; end?: string; never?: string };
+  ad: { for: string; who: string; moment: string; barrier?: string; instead?: string; job: string; where: string[]; sound?: string; claims: string; lead?: string; end?: string; never?: string; fixes?: string[] };
 };
 export type Summary = {
   live: boolean;
@@ -56,6 +57,7 @@ function briefText(b: Brief): string {
     a.lead ? `Claim that leads: ${a.lead}` : "",
     a.end ? `Feeling in the last second: ${a.end}` : "",
     a.never ? `Never say or show: ${a.never}` : "",
+    a.fixes?.length ? `A test of the brand's current ad found these fixes; every take must apply them: ${a.fixes.join(" | ")}` : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -212,7 +214,12 @@ Return JSON: {"concepts":[{"title":"2-4 words","idea":"two sentences: what happe
   const results = await Promise.allSettled(slots.map((x, i) => {
     const angle = { moment: moments[i % moments.length], tone: tones[i % tones.length] };
     const go = () => writeOne(brief, summary, x.mode, x.c, i + 1, angle, concepts[i]);
-    return go().catch((e) => { if (e instanceof SwitchboardBusy) throw e; return go(); });
+    const checked = async () => {
+      const t = await go();
+      const text = t.seconds.map((r) => `${r.picture} ${r.sound} ${r.text}`).join(" ");
+      return clicheHits(text, summary.cliches, brief.ad.claims).length ? go() : t; // one rewrite if a cliché slipped in
+    };
+    return checked().catch((e) => { if (e instanceof SwitchboardBusy) throw e; return go(); });
   }));
   const ok = results.filter((r): r is PromiseFulfilledResult<Take> => r.status === "fulfilled").map((r) => r.value);
   if (!ok.length) throw (results[0] as PromiseRejectedResult).reason;

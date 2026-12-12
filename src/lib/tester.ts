@@ -1,6 +1,7 @@
 import "server-only";
 import { brain } from "./engine";
 import { ask, SwitchboardBusy, type Msg } from "./switchboard";
+import { clicheHits } from "./cliche";
 
 /** Tests an ad (script or transcript) against the brain's laws and the tester rules. The score is
  *  computed here from law-by-law marks, weighted for the job; the model never invents the number. */
@@ -128,7 +129,7 @@ export async function testAd(inp: TestInput): Promise<Report> {
     score: scoreOf(r.laws || [], inp.job),
     laws: (r.laws || []).map((l) => ({ name: label(l.id), score: Math.round(Math.max(0, Math.min(2, Number(l.score) || 0))), evidence: l.evidence, fix: l.fix })),
     moments: (r.moments || []).slice(0, 3), feeling: (r.feeling || []).slice(0, 11).map(Number), flags: (r.flags || []).slice(0, 4),
-    gut: (r.gut || []).slice(0, 5), fixes: (r.fixes || []).slice(0, 3),
+    gut: (r.gut || []).slice(0, 5), fixes: (r.fixes || []).filter((f) => !clicheHits(f, inp.cliches ?? []).length).slice(0, 3),
     viewers: panel.groups, objection: panel.objection,
     ours: { feeling: r.feeling_summary ?? "", wins: r.wins ?? "" },
     rival: rv && inp.rival ? { brand: inp.rival.brand, score: scoreOf(rv.laws || [], inp.job), brand_first: rv.brand_first ?? null, feeling: rv.feeling_summary ?? "", wins: rv.wins ?? "" } : null,

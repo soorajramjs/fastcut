@@ -194,7 +194,7 @@ function ReportView({ r, onBack }: { r: Report & { _title?: string; _brand?: str
             <p>Fastcut marks the ad against 15 laws about how the fast mind notices, feels and remembers, and weights them for the job you picked. Under 5: rethink it. 5 to 7: fixable. Over 7: ready to run. A rival is scored the same way.</p></div></details>
         </div>
         <div className="side">
-          <div className="card fixes"><span className="lbl" style={{ color: "#999" }}>The three fixes that matter</span><ol>{r.fixes.map((f, i) => <li key={i}>{f}</li>)}</ol><Link className="btn acc" href="/ads" style={{ width: "100%" }}>Write new takes with these in mind →</Link></div>
+          <div className="card fixes"><span className="lbl" style={{ color: "#999" }}>The three fixes that matter</span><ol>{r.fixes.map((f, i) => <li key={i}>{f}</li>)}</ol><Link className="btn acc" href="/ads" style={{ width: "100%" }} onClick={() => { try { localStorage.setItem("fastcut.fixes", JSON.stringify({ title: r._title, fixes: r.fixes })); } catch { /* ignore */ } }}>Rewrite with these fixes →</Link></div>
           <div className="card viewers"><span className="lbl">How 12 simulated viewers reacted</span>
             {r.viewers.map((v) => <div className="vq" key={v.group}><div className="p">{v.group} · {v.count} of 12</div>&quot;{v.quote}&quot;</div>)}
             {r.objection && <div className="vq"><div className="p">Top objection</div>&quot;{r.objection}&quot;</div>}</div>

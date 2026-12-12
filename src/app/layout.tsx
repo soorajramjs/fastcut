@@ -10,7 +10,8 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 
 export const metadata: Metadata = {
   title: "Fastcut · ads written for the fast mind",
-  description: "Writes second-by-second ad scripts and messages built on behavioural science, leaves out what your category already says, and tests any ad before you spend on it. By Sooraj Ram.",
+  description: "Brands need hundreds of ads but can't afford the team, so they use ChatGPT, and every ad starts to sound the same. Fastcut writes second-by-second scripts and messages built on behavioural science, cuts what your category already says, and tests any ad before you spend.",
+  metadataBase: new URL("https://fastcut-beta.vercel.app"),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
