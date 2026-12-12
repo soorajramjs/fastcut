@@ -26,7 +26,8 @@ const PLATFORMS = ["YouTube · 30s", "Instagram Reels", "YouTube Shorts", "TV / 
 export default function TestFlow() {
   const [mode, setMode] = useState<"yt" | "script" | "take">("yt");
   const [url, setUrl] = useState("");
-  const [video, setVideo] = useState<{ id: string; title: string; author: string; thumb: string } | null>(null);
+  const [video, setVideo] = useState<{ id: string; title: string; author: string; thumb: string; transcript: string | null } | null>(null);
+  const [finding, setFinding] = useState(false);
   const [script, setScript] = useState("");
   const [takes, setTakes] = useState<Take[]>([]);
   const [take, setTake] = useState<string | null>(null);
@@ -68,11 +69,13 @@ export default function TestFlow() {
   }, [category, brand]);
 
   async function fetchVideo() {
-    setError(null);
+    setError(null); setFinding(true);
     const r = await fetch("/api/test/video", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     const d = await r.json();
+    setFinding(false);
     if (!r.ok) { setError(d.error); setVideo(null); return; }
     setVideo(d); if (!brand) setBrand(d.author);
+    if (d.transcript) setScript(d.transcript);
   }
 
   function chosenScript(): { title: string; text: string } {
@@ -121,9 +124,10 @@ export default function TestFlow() {
           <span className="lbl">1 · The ad</span>
           <div className="seg"><button className={mode === "yt" ? "on" : ""} onClick={() => setMode("yt")}>YouTube link</button><button className={mode === "script" ? "on" : ""} onClick={() => setMode("script")}>Paste a script</button><button className={mode === "take" ? "on" : ""} onClick={() => setMode("take")}>One of my takes</button></div>
           {mode === "yt" && <>
-            <div className="url"><input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" onKeyDown={(e) => e.key === "Enter" && fetchVideo()} /><button className="btn pri" onClick={fetchVideo}>Find it</button></div>
+            <div className="url"><input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" onKeyDown={(e) => e.key === "Enter" && fetchVideo()} /><button className="btn pri" onClick={fetchVideo} disabled={finding}>{finding ? "Reading…" : "Find it"}</button></div>
             {video && <div className="vid"><img src={video.thumb} alt="" /><div><b>{video.title}</b><small>{video.author}</small></div></div>}
-            <p className="hint">YouTube doesn&apos;t let tools read transcripts, so paste it: under the video, click <b>⋯ → Show transcript</b>, select it and copy. Timecodes help.</p>
+            {video?.transcript ? <p className="hint">Transcript read from YouTube, with timecodes. Edit it if you like: adding what&apos;s on screen helps the test.</p>
+              : <p className="hint">{video ? "This video's transcript couldn't be read. " : "Fastcut reads the transcript for you. If it can't, "}Paste it here: under the video, click <b>⋯ → Show transcript</b>, select it and copy.</p>}
             <textarea className="paste" value={script} onChange={(e) => setScript(e.target.value)} placeholder={"0:00 …\n0:03 …"} />
           </>}
           {mode === "script" && <textarea className="paste" value={script} onChange={(e) => setScript(e.target.value)} placeholder={"0-3s  Beach. A model walks out of the sea.\n3-8s  VO: \"This summer, say no to white cast.\"\n…"} />}
