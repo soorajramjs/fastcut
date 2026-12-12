@@ -121,6 +121,7 @@ export default function TestFlow() {
       <SectionIntro title="Test an ad" time="About 2 minutes" steps={["Add the ad: a YouTube link, a script, or one of your takes.", "Say what it was meant to do.", "Get the score, where it loses people, and three fixes."]} />
       <div className="testin">
         <div className="card drop">
+          <div className="soonnote"><b>Reads the words, not the pictures (yet).</b> This build tests the script or transcript and its timecodes. Reading the video frame by frame, so on-screen brand cues count too, is coming next.</div>
           <span className="lbl">1 · The ad</span>
           <div className="seg"><button className={mode === "yt" ? "on" : ""} onClick={() => setMode("yt")}>YouTube link</button><button className={mode === "script" ? "on" : ""} onClick={() => setMode("script")}>Paste a script</button><button className={mode === "take" ? "on" : ""} onClick={() => setMode("take")}>One of my takes</button></div>
           {mode === "yt" && <>
@@ -202,7 +203,7 @@ function ReportView({ r, onBack }: { r: Report & { _title?: string; _brand?: str
           <div className="card viewers"><span className="lbl">How 12 simulated viewers reacted</span>
             {r.viewers.map((v) => <div className="vq" key={v.group}><div className="p">{v.group} · {v.count} of 12</div>&quot;{v.quote}&quot;</div>)}
             {r.objection && <div className="vq"><div className="p">Top objection</div>&quot;{r.objection}&quot;</div>}</div>
-          <p className="caveat">A pre-screen, not a sales forecast: use it to compare and improve ads before real testing. Tested {r.log?.date}.</p>
+          <p className="caveat">A pre-screen, not a sales forecast: use it to compare and improve ads before real testing. This build reads the words and timecodes only, not the pictures; frame-by-frame reading is coming next. Tested {r.log?.date}.</p>
           <button className="btn" onClick={onBack}>← Test another</button>
         </div>
       </div>

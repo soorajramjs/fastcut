@@ -59,3 +59,5 @@
 .vq .p{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .caveat{font-size:12.5px;color:var(--mute)}
 @media (max-width:980px){.testin,.report,.vhead,.moments{grid-template-columns:1fr}.gq{grid-template-columns:60px 1fr}.gq p{grid-column:2}.lawrow{grid-template-columns:1fr 50px}.lawrow .ev,.lawrow .fx{grid-column:1/-1}}
+.soonnote{background:#fff4e8;border:1px solid #f6d3b0;border-radius:12px;padding:10px 12px;font-size:13px;color:#5b3210;margin-bottom:14px}
+.soonnote b{color:#121212}
