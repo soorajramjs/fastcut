@@ -15,3 +15,5 @@ private/
 *.private.*
 .claude/
 .engine/
+.vercel
+.env*

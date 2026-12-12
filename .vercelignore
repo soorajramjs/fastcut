@@ -1,0 +1,12 @@
+# Never upload local secrets, data or any copy of the private engine
+.env*
+!.env.example
+data/
+.engine/
+brain/
+scan/
+private/
+*.private.*
+.claude/
+node_modules/
+.next/
