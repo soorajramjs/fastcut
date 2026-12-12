@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascot names · draft</title>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--bg:#f1f1ef;--mute:#6b6b6b;--line:#dcdcd8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Geist',sans-serif}
+.hero{background:#121212;color:#fff;padding:72px 24px 64px;text-align:center}
+.hero h1{font:700 clamp(34px,6vw,64px)/1.02 'Familjen Grotesk';letter-spacing:-.035em;max-width:900px;margin:0 auto}
+.hero p{color:#9a9a9a;max-width:640px;margin:18px auto 0;font-size:17px}
+.grid{max-width:1200px;margin:-28px auto 60px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.card{background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.stage{height:250px;display:grid;place-items:center;position:relative;overflow:hidden}
+.stage svg{width:190px;height:190px;overflow:visible}
+.body{padding:20px 22px 24px}
+.name{font:700 34px/1 'Familjen Grotesk';letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.name small{font:500 13px 'Geist Mono';color:var(--mute);letter-spacing:0}
+.tags{font:600 11px 'Geist';letter-spacing:.09em;text-transform:uppercase;margin:10px 0 10px;color:#333}
+.body p{color:#3b3b3b;font-size:14.5px;margin-bottom:8px}
+.line{font:500 14px 'Geist';border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.line b{font-weight:600}
+.risk{font-size:13px;color:#8a5a00;margin-top:6px}
+.pick{position:absolute;top:14px;left:14px;font:600 11px 'Geist';letter-spacing:.08em;text-transform:uppercase;background:#121212;color:#fff;padding:5px 9px;border-radius:999px}
+
+/* ---- motion ---- */
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes flapL{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes flapR{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes trunk{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(18deg)}72%{transform:rotate(-16deg)}79%{transform:rotate(10deg)}86%{transform:rotate(-5deg)}}
+@keyframes snap{0%,70%,100%{transform:rotate(-24deg)}78%{transform:rotate(0)}84%{transform:rotate(-6deg)}}
+@keyframes look{0%,40%,100%{transform:translateX(0)}50%,80%{transform:translateX(9px)}}
+@keyframes squish{0%,100%{transform:scale(1,1)}45%{transform:scale(1.04,.96)}55%{transform:scale(.97,1.03)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.earL{transform-box:fill-box;transform-origin:100% 30%;animation:flapL 2.6s ease-in-out infinite}
+.earR{transform-box:fill-box;transform-origin:0% 30%;animation:flapR 2.6s ease-in-out infinite}
+.trunk{transform-box:fill-box;transform-origin:50% 0;animation:trunk 3s ease-in-out infinite}
+.bell{transform-box:fill-box;transform-origin:50% 0;animation:ring 3.4s ease-in-out infinite}
+.arm{transform-box:fill-box;transform-origin:0% 100%;animation:snap 2.8s ease-in-out infinite}
+.pupil{animation:look 5s ease-in-out infinite}
+.squish{transform-box:fill-box;transform-origin:50% 100%;animation:squish 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.note{max-width:1200px;margin:0 auto 60px;padding:0 16px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Five names that are also a character you talk to.</h1>
+  <p>Each one says the same thing in its own way: people decide in a flash, on feeling, and ads should be written for that fast mind. The 2D sketches here would become a 3D avatar later.</p>
+</div>
+
+<div class="grid">
+
+  <!-- HAATHI -->
+  <div class="card">
+    <div class="stage" style="background:#d9e4ef"><span class="pick">My pick</span>
+      <svg viewBox="0 0 200 200"><g class="bob">
+        <ellipse class="earL" cx="52" cy="92" rx="38" ry="46" fill="#7f97b4"/>
+        <ellipse class="earR" cx="148" cy="92" rx="38" ry="46" fill="#7f97b4"/>
+        <ellipse cx="52" cy="92" rx="24" ry="31" fill="#f2b8c6" class="earL"/>
+        <ellipse cx="148" cy="92" rx="24" ry="31" fill="#f2b8c6" class="earR"/>
+        <circle cx="100" cy="94" r="56" fill="#9fb3cb"/>
+        <path class="trunk" d="M92 112 q-4 40 14 52 q12 6 16 -4 q-12 -2 -14 -12 q-2 -14 0 -36 z" fill="#9fb3cb"/>
+        <ellipse class="eye" cx="80" cy="88" rx="7" ry="9" fill="#1c2430"/>
+        <ellipse class="eye" cx="120" cy="88" rx="7" ry="9" fill="#1c2430"/>
+        <circle cx="82" cy="85" r="2.2" fill="#fff"/><circle cx="122" cy="85" r="2.2" fill="#fff"/>
+        <ellipse cx="70" cy="108" rx="8" ry="5" fill="#f2b8c6" opacity=".7"/><ellipse cx="130" cy="108" rx="8" ry="5" fill="#f2b8c6" opacity=".7"/>
+      </g></svg>
+    </div>
+    <div class="body">
+      <div class="name">Haathi <small>Haathi Takes</small></div>
+      <div class="tags">Hindi for elephant · System 1 is the elephant</div>
+      <p>The best-known picture of fast and slow thinking: the emotional elephant does the moving, the rational rider only thinks it steers. Haathi writes for the elephant.</p>
+      <div class="line"><b>Line:</b> "Write for the elephant, not the rider."</div>
+      <div class="line"><b>In chat:</b> "Haathi here. What's this ad for?"</div>
+      <div class="risk">Watch: very Indian in sound; fine for India-first, needs explaining abroad.</div>
+    </div>
+  </div>
+
+  <!-- PAVLO -->
+  <div class="card">
+    <div class="stage" style="background:#f3e2c7">
+      <svg viewBox="0 0 200 200"><g class="bob">
+        <path class="earL" d="M58 62 q-30 6 -26 60 q4 18 22 10 q10 -30 18 -56 z" fill="#8a5a3b"/>
+        <path class="earR" d="M142 62 q30 6 26 60 q-4 18 -22 10 q-10 -30 -18 -56 z" fill="#8a5a3b"/>
+        <rect x="52" y="46" width="96" height="100" rx="46" fill="#d9a066"/>
+        <ellipse cx="100" cy="118" rx="30" ry="22" fill="#f1d3ad"/>
+        <ellipse cx="100" cy="104" rx="11" ry="8" fill="#2a1a12"/>
+        <path d="M90 124 q10 8 20 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse class="eye" cx="82" cy="84" rx="6" ry="8" fill="#2a1a12"/>
+        <ellipse class="eye" cx="118" cy="84" rx="6" ry="8" fill="#2a1a12"/>
+        <rect x="64" y="144" width="72" height="10" rx="5" fill="#c9412b"/>
+        <g class="bell"><circle cx="100" cy="166" r="11" fill="#f5c518"/><rect x="97" y="150" width="6" height="8" fill="#c9412b"/></g>
+      </g></svg>
+    </div>
+    <div class="body">
+      <div class="name">Pavlo <small>Pavlo's Takes</small></div>
+      <div class="tags">Cue → instant response</div>
+      <p>Named after the bell-and-dog experiment. A brand's colour, sound or line should ring a bell before anyone thinks. That is what distinctive assets and early branding do.</p>
+      <div class="line"><b>Line:</b> "Ring the bell in two seconds."</div>
+      <div class="line"><b>In chat:</b> "Pavlo here. What should make people think of you instantly?"</div>
+      <div class="risk">Watch: some people read conditioning as manipulation.</div>
+    </div>
+  </div>
+
+  <!-- GUTSY -->
+  <div class="card">
+    <div class="stage" style="background:#ffe1cc">
+      <svg viewBox="0 0 200 200"><g class="bob"><g class="squish">
+        <path d="M100 38 c46 0 66 34 62 74 c-4 40 -32 58 -62 58 c-30 0 -58 -18 -62 -58 c-4 -40 16 -74 62 -74z" fill="#ff8a3d"/>
+        <ellipse class="eye" cx="82" cy="92" rx="7" ry="9" fill="#2b1406"/>
+        <ellipse class="eye" cx="118" cy="92" rx="7" ry="9" fill="#2b1406"/>
+        <path d="M78 118 q22 22 44 0" stroke="#2b1406" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M70 74 q10 -8 20 -2 M110 72 q10 -6 20 2" stroke="#2b1406" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="68" cy="110" rx="8" ry="5" fill="#ff5f56" opacity=".5"/><ellipse cx="132" cy="110" rx="8" ry="5" fill="#ff5f56" opacity=".5"/>
+      </g></g></svg>
+    </div>
+    <div class="body">
+      <div class="name">Gutsy <small>Gutsy Takes</small></div>
+      <div class="tags">Gut feel + nerve</div>
+      <p>Two meanings: ads are judged on gut feel (System 1), and the tool writes ads with the nerve to not sound like the category.</p>
+      <div class="line"><b>Line:</b> "Ads people feel before they think."</div>
+      <div class="line"><b>In chat:</b> "Gutsy here. Let's skip the safe version."</div>
+      <div class="risk">Watch: the character is the least defined; easiest to make generic.</div>
+    </div>
+  </div>
+
+  <!-- BLINK -->
+  <div class="card">
+    <div class="stage" style="background:#dff1e7">
+      <svg viewBox="0 0 200 200"><g class="bob">
+        <circle cx="100" cy="100" r="66" fill="#2f6b4f"/>
+        <ellipse cx="100" cy="98" rx="46" ry="34" fill="#fff"/>
+        <g class="pupil"><circle cx="96" cy="98" r="18" fill="#121212"/><circle cx="102" cy="92" r="5" fill="#fff"/></g>
+        <ellipse class="eye" cx="100" cy="98" rx="48" ry="36" fill="none"/>
+        <rect class="eye" x="52" y="62" width="96" height="72" rx="36" fill="#2f6b4f" style="animation-name:lid"/>
+        <path d="M60 70 l-10 -12 M80 62 l-4 -14 M120 62 l4 -14 M140 70 l10 -12" stroke="#121212" stroke-width="4" stroke-linecap="round"/>
+      </g></svg>
+      <style>@keyframes lid{0%,90%,100%{transform:scaleY(0)}94%{transform:scaleY(1)}}</style>
+    </div>
+    <div class="body">
+      <div class="name">Blink <small>Blink Takes</small></div>
+      <div class="tags">Decided in the blink of an eye</div>
+      <p>The plainest way to say System 1: people judge an ad in about two seconds. Blink writes for that glance, and the tester watches it the same way.</p>
+      <div class="line"><b>Line:</b> "Win the first two seconds."</div>
+      <div class="line"><b>In chat:</b> "Blink here. You've got two seconds. What do they see?"</div>
+      <div class="risk">Watch: Blinkit is a household name in India, and "Blink" is a famous book title.</div>
+    </div>
+  </div>
+
+  <!-- SNAP -->
+  <div class="card">
+    <div class="stage" style="background:#e7e3f6">
+      <svg viewBox="0 0 200 200"><g class="bob">
+        <rect x="46" y="84" width="108" height="78" rx="10" fill="#1d1f22"/>
+        <rect x="46" y="70" width="108" height="20" rx="4" fill="#f4f1ea"/>
+        <path d="M58 70 l12 20 M82 70 l12 20 M106 70 l12 20 M130 70 l12 20" stroke="#1d1f22" stroke-width="7"/>
+        <g class="arm"><rect x="46" y="48" width="108" height="20" rx="4" fill="#f4f1ea"/><path d="M58 48 l12 20 M82 48 l12 20 M106 48 l12 20 M130 48 l12 20" stroke="#1d1f22" stroke-width="7"/></g>
+        <ellipse class="eye" cx="84" cy="118" rx="8" ry="10" fill="#fff"/><ellipse class="eye" cx="116" cy="118" rx="8" ry="10" fill="#fff"/>
+        <circle cx="86" cy="120" r="4" fill="#1d1f22"/><circle cx="118" cy="120" r="4" fill="#1d1f22"/>
+        <path d="M90 142 q10 8 20 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </g></svg>
+    </div>
+    <div class="body">
+      <div class="name">Snap <small>Snap Takes</small></div>
+      <div class="tags">Snap judgement + the clapperboard</div>
+      <p>A clapperboard marks every take, and "snap judgement" is System 1 in two words. The character literally snaps when a new take is written.</p>
+      <div class="line"><b>Line:</b> "Built for the snap judgement."</div>
+      <div class="line"><b>In chat:</b> "Snap here. Take one: what's this ad for?"</div>
+      <div class="risk">Watch: Snapchat owns "Snap" in most people's heads.</div>
+    </div>
+  </div>
+
+</div>
+<p class="note">Sketches only, to judge the character. The final mascot would be modelled in 3D (soft clay look, one pose per state: listening, writing, testing, pleased) and used as the chat avatar, the loading state and the empty states. Name availability (domains, trademarks) not checked yet.</p>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascots and names · round 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--bg:#f3f2ee;--mute:#6b6b6b;--line:#dddbd4;--croc:#3aa66b;--crocd:#23784a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Geist',sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:48px 18px 70px}
+h1{font:800 clamp(32px,5vw,56px)/1 'Schibsted Grotesk';letter-spacing:-.035em;max-width:820px}
+.lead{color:#444;font-size:17px;max-width:680px;margin:14px 0 34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.stage{height:300px;display:grid;place-items:center}
+.stage svg{width:250px;height:220px;overflow:visible}
+.cap{padding:18px 22px 22px}
+.cap b{font:800 24px 'Schibsted Grotesk';letter-spacing:-.02em}
+.cap p{color:#444;margin-top:6px;font-size:14.5px}
+.pick{display:inline-block;font:600 10.5px 'Geist';letter-spacing:.1em;text-transform:uppercase;background:#121212;color:#fff;border-radius:999px;padding:4px 9px;margin-left:8px;vertical-align:4px}
+h2{font:800 30px 'Schibsted Grotesk';letter-spacing:-.03em;margin:56px 0 14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+th{font:600 11px 'Geist';letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:#faf9f6}
+td.n{font:800 22px 'Schibsted Grotesk';letter-spacing:-.02em;white-space:nowrap}
+td.n small{display:block;font:500 12px 'Geist Mono';color:var(--mute);letter-spacing:0}
+.rec td{background:#f1faf4}
+.risk{color:#8a5a00}
+@keyframes snapJaw{0%,62%,100%{transform:rotate(-28deg)}70%{transform:rotate(0)}76%{transform:rotate(-5deg)}82%{transform:rotate(0)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes claw{0%,60%,100%{transform:rotate(-30deg)}68%{transform:rotate(0)}74%{transform:rotate(-6deg)}80%{transform:rotate(0)}}
+.jaw{transform-box:fill-box;transform-origin:4% 92%;animation:snapJaw 2.8s cubic-bezier(.6,0,.3,1) infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.bob{animation:bob 3.4s ease-in-out infinite}
+.claw{transform-box:fill-box;transform-origin:8% 90%;animation:claw 3s cubic-bezier(.6,0,.3,1) infinite}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>An animal whose snap is a clapperboard.</h1>
+<p class="lead">The top jaw (or claw) is the clapper arm, striped like a slate. It snaps shut each time a new take is written, opens while it listens, and holds still while it tests.</p>
+
+<div class="two">
+  <div class="card">
+    <div class="stage" style="background:#e3f3e8">
+      <svg viewBox="0 0 260 220"><g class="bob">
+        <!-- body/head -->
+        <path d="M40 150 q-6 -50 40 -62 l100 -6 q46 0 54 30 l6 38 q2 14 -14 14 h-170 q-14 0 -16 -14z" fill="var(--croc)"/>
+        <!-- lower jaw: slate base -->
+        <rect x="70" y="130" width="176" height="34" rx="9" fill="#1d1f22"/>
+        <path d="M82 130 l14 0 l-8 10z M112 130 l14 0 l-8 10z M142 130 l14 0 l-8 10z M172 130 l14 0 l-8 10z M202 130 l14 0 l-8 10z" fill="#fff"/>
+        <!-- upper jaw: clapper arm -->
+        <g class="jaw">
+          <rect x="70" y="104" width="182" height="26" rx="7" fill="#f4f1ea"/>
+          <path d="M84 104 l18 26 M114 104 l18 26 M144 104 l18 26 M174 104 l18 26 M204 104 l18 26 M234 104 l14 20" stroke="#1d1f22" stroke-width="10"/>
+          <circle cx="246" cy="110" r="3" fill="#1d1f22"/>
+        </g>
+        <!-- eyes on the head -->
+        <circle cx="96" cy="84" r="20" fill="var(--croc)"/><circle cx="136" cy="80" r="20" fill="var(--croc)"/>
+        <ellipse class="eye" cx="98" cy="84" rx="9" ry="11" fill="#fff"/><ellipse class="eye" cx="138" cy="80" rx="9" ry="11" fill="#fff"/>
+        <circle cx="101" cy="86" r="5" fill="#121212"/><circle cx="141" cy="82" r="5" fill="#121212"/>
+        <circle cx="62" cy="122" r="4" fill="var(--crocd)"/><circle cx="56" cy="134" r="3" fill="var(--crocd)"/>
+      </g></svg>
+    </div>
+    <div class="cap"><b>The croc</b><span class="pick">My pick</span><p>Fits the idea twice. The jaw is the clapper. And the "croc brain" is a well-known sales shorthand for the old, fast part of the mind that decides before reason arrives: System 1 with teeth.</p></div>
+  </div>
+
+  <div class="card">
+    <div class="stage" style="background:#fde7df">
+      <svg viewBox="0 0 260 220"><g class="bob">
+        <ellipse cx="120" cy="150" rx="70" ry="44" fill="#e2553a"/>
+        <path d="M60 176 l-22 18 M74 186 l-14 22 M180 176 l22 18 M166 186 l14 22" stroke="#c03f27" stroke-width="8" stroke-linecap="round"/>
+        <line x1="100" y1="110" x2="96" y2="84" stroke="#c03f27" stroke-width="6"/><line x1="140" y1="110" x2="144" y2="84" stroke="#c03f27" stroke-width="6"/>
+        <ellipse class="eye" cx="96" cy="78" rx="10" ry="12" fill="#fff"/><ellipse class="eye" cx="144" cy="78" rx="10" ry="12" fill="#fff"/>
+        <circle cx="98" cy="80" r="5" fill="#121212"/><circle cx="146" cy="80" r="5" fill="#121212"/>
+        <path d="M108 160 q12 10 24 0" stroke="#7a1f10" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- claw arm -->
+        <path d="M184 140 q24 -10 30 -34" stroke="#c03f27" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <rect x="196" y="84" width="54" height="24" rx="6" fill="#1d1f22"/>
+        <g class="claw"><rect x="196" y="60" width="56" height="22" rx="6" fill="#f4f1ea"/><path d="M206 60 l14 22 M226 60 l14 22 M246 60 l6 10" stroke="#1d1f22" stroke-width="8"/></g>
+      </g></svg>
+    </div>
+    <div class="cap"><b>The crab</b><p>Friendlier and more playful: one claw is a clapperboard that snaps on every take. Less meaning behind it than the croc, but very easy to love as a 3D character.</p></div>
+  </div>
+</div>
+
+<h2>Five names (no Haathi, no Snap)</h2>
+<table>
+  <tr><th>Name</th><th>Why it says System 1</th><th>Why it says ads / takes</th><th>As the bot</th><th>Watch</th></tr>
+  <tr class="rec"><td class="n">Fastcut<small>fastcut · my pick</small></td><td>"Thinking, fast": the fast mind that decides first.</td><td>A cut is the editor's word for a version of a film; also cutting the clichés.</td><td>"Fastcut here. What's this ad for?"</td><td class="risk">Common word pair; check domain.</td></tr>
+  <tr><td class="n">Gutshot<small>gutshot</small></td><td>The gut decides.</td><td>A shot is a take.</td><td>"Gutshot here. Let's skip the safe version."</td><td class="risk">Also a poker and violent term.</td></tr>
+  <tr><td class="n">Firstcut<small>firstcut</small></td><td>First impressions are System 1.</td><td>The first cut of a film.</td><td>"Firstcut here. Take one?"</td><td class="risk">Sounds like "draft only".</td></tr>
+  <tr><td class="n">Cue<small>cue</small></td><td>The fast mind runs on cues; brands are cues.</td><td>"Cue the scene."</td><td>"Hi, I'm Cue."</td><td class="risk">Very short, crowded trademark.</td></tr>
+  <tr><td class="n">Twosec<small>twosec</small></td><td>About two seconds is all an ad gets.</td><td>Second-by-second scripts.</td><td>"Twosec here. You've got two seconds."</td><td class="risk">Reads like a timer app.</td></tr>
+</table>
+<p class="lead" style="margin-top:14px">Domain and trademark availability not checked.</p>
+</div></body></html>

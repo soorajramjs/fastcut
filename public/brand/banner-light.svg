@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+<style>.chalk{font:500 9px monospace;fill:#8b8f96;letter-spacing:.08em}.chalkb{font:600 17px monospace;fill:#f4f1ea}</style>
+<rect width="1200" height="360" rx="28" fill="#f3f2ee"/>
+<g transform="translate(70,40) scale(1.25)"><path d="M72 166 C44 176 22 170 12 150" stroke="#3aa66b" stroke-width="20" fill="none" stroke-linecap="round" />
+      <g fill="#23784a"><circle cx="82" cy="122" r="8" /><circle cx="104" cy="116" r="8" /><circle cx="126" cy="114" r="8" /></g>
+      <rect x="56" y="116" width="124" height="70" rx="34" fill="#3aa66b" />
+      <circle cx="96" cy="146" r="5" fill="#2f9160" /><circle cx="118" cy="160" r="4" fill="#2f9160" /><circle cx="84" cy="164" r="3" fill="#2f9160" />
+      <rect x="72" y="176" width="22" height="16" rx="7" fill="#23784a" /><rect x="138" y="176" width="22" height="16" rx="7" fill="#23784a" />
+      <rect x="140" y="98" width="46" height="88" rx="20" fill="#3aa66b" />
+      <rect x="156" y="128" width="168" height="58" rx="10" fill="#1d1f22" />
+      <path d="M168 156 H312 M240 138 V180" stroke="#3a3d42" stroke-width="2" />
+      <text x="172" y="150" class="chalk">SCENE</text><text x="172" y="176" class="chalkb">2PM</text>
+      <text x="252" y="150" class="chalk">TAKE</text><text x="252" y="176" class="chalkb">01</text>
+      <path d="M196 128 l7 -9 l7 9z M232 128 l7 -9 l7 9z M268 128 l7 -9 l7 9z M300 128 l6 -8 l6 8z" fill="#fff" />
+      <g transform="rotate(-14 156 128)">
+        <path d="M214 128 l7 9 l7 -9z M250 128 l7 9 l7 -9z M286 128 l7 9 l7 -9z" fill="#fff" />
+        <rect x="156" y="104" width="172" height="24" rx="8" fill="#f4f1ea" />
+        <path d="M180 104 l16 24 M210 104 l16 24 M240 104 l16 24 M270 104 l16 24 M300 104 l14 21" stroke="#1d1f22" stroke-width="10" />
+        <ellipse cx="316" cy="104" rx="13" ry="7" fill="#3aa66b" /><circle cx="312" cy="102" r="2" fill="#1d1f22" /><circle cx="320" cy="102" r="2" fill="#1d1f22" />
+        <circle cx="172" cy="98" r="15" fill="#3aa66b" /><circle cx="201" cy="96" r="15" fill="#3aa66b" />
+        <g ><ellipse cx="174" cy="96" rx="7" ry="9" fill="#fff" /><ellipse cx="203" cy="94" rx="7" ry="9" fill="#fff" /></g>
+        <circle cx="176" cy="98" r="4" fill="#121212" /><circle cx="205" cy="96" r="4" fill="#121212" />
+      </g>
+    </g>
+<g transform="translate(70,40) scale(1.25)"></g>
+<text x="560" y="170" font-family="Helvetica Neue,Arial,sans-serif" font-weight="800" font-size="96" letter-spacing="-4" fill="#121212">fastcut</text>
+<text x="564" y="222" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" fill="#ff6a2b" font-weight="700">Ads written for the fast mind.</text>
+<text x="564" y="258" font-family="Helvetica Neue,Arial,sans-serif" font-size="20" fill="#555555">Scripts, messages and ad tests, built on behavioural science.</text>
+</svg>

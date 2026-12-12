@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fastcut · prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@62..125,600..900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--bg:#f3f2ee;--card:#fff;--mute:#6b6b6b;--line:#e1dfd8;--accent:#ff6a2b;--croc:#3aa66b;--crocd:#23784a;--good:#1f9d63;--warn:#c98a00;--bad:#d8433a;--sun:#f5c518}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Geist',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none;cursor:pointer}
+.mono{font-family:'Geist Mono',monospace}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;background:#121212;color:#fff}
+.top .in{max-width:1260px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:36px;height:32px;overflow:visible}
+.logo .arm{transform-origin:2px 12px;transform:rotate(-20deg);transition:transform .25s cubic-bezier(.6,0,.3,1.4)}
+.logo:hover .arm{transform:rotate(0)}
+.logo .wm{font:800 21px/1 'Schibsted Grotesk';letter-spacing:-.04em}
+.logo .by{display:block;font:500 11px 'Geist';color:#9a9a9a;letter-spacing:0;margin-top:3px}
+.nav{display:flex;gap:4px;margin-left:8px}
+.nav a{font:500 14px 'Geist';color:#bdbdbd;padding:8px 13px;border-radius:999px;transition:background .2s,color .2s}
+.nav a:hover{color:#fff;background:#232323}
+.nav a.on{background:#fff;color:#121212}
+.sp{flex:1}
+.kit{display:flex;align-items:center;gap:8px;font:500 13px 'Geist';border:1px solid #333;padding:7px 11px;border-radius:999px}
+.kit i{width:11px;height:11px;border-radius:50%;background:var(--sun)}
+.start{font:600 14px 'Geist';background:var(--accent);color:#fff;padding:9px 15px;border-radius:999px;transition:transform .2s}
+.start:hover{transform:translateY(-1px)}
+
+.screen{display:none}.screen.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wrap{max-width:1260px;margin:0 auto;padding:0 20px}
+.title{font:800 clamp(30px,3.8vw,48px)/1.02 'Schibsted Grotesk';letter-spacing:-.04em}
+.sub{color:#555;font-size:16px;margin:8px 0 22px;max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px}
+.lbl{font:600 10.5px 'Geist';letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14px 'Geist';padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;transition:transform .15s,background .2s;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:#121212;color:#fff;border-color:#121212}
+.btn.acc{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip{display:inline-block;font:500 13px 'Geist';border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:999px;margin:0 6px 6px 0;transition:transform .15s,border-color .15s;cursor:pointer}
+.chip:hover{transform:translateY(-2px);border-color:#121212}
+.chip.on{background:#121212;color:#fff;border-color:#121212}
+.chip.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+.next{display:flex;justify-content:flex-end;gap:10px;margin:22px 0 70px;flex-wrap:wrap}
+
+/* one block on top of each section */
+.intro{display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:#121212;color:#fff;border-radius:20px;padding:16px 20px;margin:24px 0 20px}
+.intro b.t{font:800 22px 'Schibsted Grotesk';letter-spacing:-.03em;white-space:nowrap}
+.intro ol{display:flex;gap:18px;list-style:none;flex:1;flex-wrap:wrap}
+.intro li{display:flex;align-items:center;gap:8px;font-size:14px;color:#d6d6d6}
+.intro li i{font:600 11px 'Geist';font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2a2a2a;color:#fff}
+.intro li.on i{background:var(--accent)}
+.intro small{color:#8d8d8d;font-size:12.5px}
+
+/* ---------- HOME ---------- */
+.hero{background:#121212;color:#fff;overflow:hidden}
+.hero .in{max-width:1260px;margin:0 auto;padding:60px 20px 36px;display:grid;grid-template-columns:1.15fr 1fr;gap:30px;align-items:center}
+.hero h1{font:900 clamp(40px,6vw,82px)/.95 'Schibsted Grotesk';letter-spacing:-.05em}
+.rot{display:inline-block;height:.98em;overflow:hidden;vertical-align:bottom;color:var(--accent)}
+.rot span{display:block;text-align:left;animation:rot 9s cubic-bezier(.7,0,.2,1) infinite}
+@keyframes rot{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-.98em)}66%,94%{transform:translateY(-1.96em)}100%{transform:translateY(-2.94em)}}
+.hero p{color:#a6a6a6;font-size:18px;max-width:560px;margin:22px 0 28px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn{border:0}
+.hero .btn.ghost{background:#232323;color:#fff}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center}
+.stage svg.big{width:100%;max-width:400px;overflow:visible}
+.jaw{transform-box:view-box;transform-origin:156px 128px}
+.hero .jaw{animation:heroSnap 3.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes heroSnap{0%,52%{transform:rotate(-22deg)}62%{transform:rotate(0)}67%{transform:rotate(-4deg)}72%,86%{transform:rotate(0)}100%{transform:rotate(-22deg)}}
+.blinker{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+.chalk{font:500 9px 'Geist Mono';fill:#8b8f96;letter-spacing:.08em}
+.chalkb{font:600 17px 'Geist Mono';fill:#f4f1ea}
+.paper{width:min(100%,420px);margin-top:-6px;background:#f4f1ea;color:#121212;border-radius:6px 6px 14px 14px;padding:14px 16px 12px;min-height:214px;transform:rotate(-1.2deg);box-shadow:0 18px 40px #0007;position:relative}
+.paper:before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:repeating-linear-gradient(115deg,#1d1f22 0 10px,#f4f1ea 10px 20px);border-radius:4px 4px 0 0}
+.paper .ph{display:flex;justify-content:space-between;font:600 10.5px 'Geist Mono';letter-spacing:.06em;border-bottom:1px dashed #bdb8ad;padding-bottom:7px;margin-bottom:6px}
+.paper ul{list-style:none;font:500 13px/1.45 'Geist Mono'}
+.paper li{display:grid;grid-template-columns:34px 1fr;gap:6px;padding:3px 0;animation:fade .3s ease}
+.paper li b{color:var(--accent);font-weight:600}
+.paper .built{font:600 11px 'Geist';letter-spacing:.06em;text-transform:uppercase;color:var(--crocd);margin-top:8px;animation:fade .3s ease}
+.caret{display:inline-block;width:7px;height:14px;background:#121212;vertical-align:-2px;animation:blinkc 1s steps(1) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.marquee{border-top:1px solid #262626;padding:16px 0;white-space:nowrap;overflow:hidden;color:#6b6b6b;font:600 17px 'Schibsted Grotesk'}
+.marquee .track{display:inline-flex;gap:42px;animation:slide 40s linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+.marquee s{position:relative;text-decoration:none}
+.marquee s:after{content:"";position:absolute;left:-4px;right:-4px;top:54%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);animation:strike 4s ease-in-out infinite}
+.marquee s:nth-child(2n):after{animation-delay:1.3s}.marquee s:nth-child(3n):after{animation-delay:2.2s}
+@keyframes strike{0%,15%{transform:scaleX(0)}35%,100%{transform:scaleX(1)}}
+.marquee .tag{color:#fff;font:600 11px 'Geist';letter-spacing:.12em;text-transform:uppercase}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:56px 0 0}
+.job{padding:26px;border-radius:24px;position:relative;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s}
+.job:hover{transform:translateY(-4px)}
+.job h3{font:800 30px/1 'Schibsted Grotesk';letter-spacing:-.04em}
+.job p{font-size:15px;margin-top:10px;max-width:300px}
+.job .go{font:600 14px 'Geist'}
+.job .deco{position:absolute;right:-30px;bottom:-30px;width:170px;height:170px;border-radius:50%;opacity:.18;background:currentColor}
+.j1{background:var(--sun);color:#1a1505}.j2{background:#13315c;color:#f4f1ea}.j3{background:var(--croc);color:#0d2416}
+.howh{font:800 30px 'Schibsted Grotesk';letter-spacing:-.03em;margin:60px 0 18px}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:56px}
+.how div{border-top:2px solid #121212;padding-top:14px}
+.how b{font:800 20px 'Schibsted Grotesk';letter-spacing:-.02em;display:block;margin:4px 0 6px}
+.how p{color:#555;font-size:14px}
+.byline{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px;flex-wrap:wrap;gap:10px}
+.byline b{color:var(--ink)}
+
+/* ---------- CHAT ---------- */
+.intake{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:60px}
+.chat{padding:0 22px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 190px);min-height:480px;overflow-y:auto}
+.chathead{position:sticky;top:0;background:#fff;z-index:3;padding-top:18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:2px;font-size:13px;color:var(--mute);gap:10px;flex-wrap:wrap}
+.chathead a{text-decoration:underline}
+.who{display:flex;align-items:center;gap:9px;margin-bottom:5px;font:600 14px 'Geist'}
+.who svg{width:40px;height:24px}
+.q{max-width:90%;background:var(--bg);border-radius:4px 16px 16px 16px;padding:12px 15px;animation:fade .3s ease}
+.q .chips{margin-top:10px}
+.because{display:flex;gap:6px;align-items:baseline;font:500 12px 'Geist';color:#8a4a12;background:#fff4e8;border-radius:8px;padding:5px 9px;margin-top:9px;width:fit-content;max-width:100%}
+.because b{font-weight:600;white-space:nowrap}
+.a{align-self:flex-end;max-width:78%;background:#121212;color:#fff;border-radius:16px 16px 4px 16px;padding:11px 15px;animation:fade .3s ease}
+.scanning{display:flex;align-items:center;gap:10px;font-size:14px;color:#333;background:#fff7ec;border:1px dashed #f0c48d;padding:10px 14px;border-radius:12px;animation:fade .3s ease}
+.scanning.ok{background:#eef8f2;border-color:#9fd6b6}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid #f0c48d;border-top-color:var(--accent);animation:sp 1s linear infinite;flex:none}
+.scanning.ok .spin{border:0;animation:none;background:var(--good);display:grid;place-items:center}
+.scanning.ok .spin:after{content:"✓";color:#fff;font-size:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.typing{display:inline-flex;gap:4px;background:var(--bg);border-radius:12px;padding:12px 14px;width:fit-content}
+.typing i{width:6px;height:6px;border-radius:50%;background:#9a9a9a;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.donecard{border:1px solid var(--line);border-radius:16px;padding:16px;animation:fade .3s ease}
+.donecard h4{font:800 20px 'Schibsted Grotesk';letter-spacing:-.02em}
+.donecard p{font-size:14px;color:#555;margin:4px 0 12px}
+.donecard .bb{display:flex;gap:8px;flex-wrap:wrap}
+.composer{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;margin-top:auto;position:sticky;bottom:14px;background:#fff;box-shadow:0 -14px 0 #fff,0 16px 0 #fff}
+.composer input{flex:1;border:0;outline:0;font:400 15px 'Geist';background:transparent}
+.brief{padding:22px;position:sticky;top:80px;align-self:start}
+.brief h3{font:800 24px 'Schibsted Grotesk';letter-spacing:-.03em}
+.row{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row dt{font:600 10.5px 'Geist';letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+.row dd.e{color:#b9b6ad}
+.row.new{animation:flash 1s ease}
+@keyframes flash{0%{background:#fff4e8}100%{background:transparent}}
+.row .fu{font:500 10px 'Geist Mono';color:#8a4a12;margin-left:6px}
+.tag{display:inline-block;font:500 11px 'Geist Mono';border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:4px 4px 0 0}
+.meter .bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:14px}
+.meter .bar i{display:block;height:100%;width:0;background:var(--warn);border-radius:6px;transition:width .5s,background .5s}
+.meter p{font-size:13px;margin-top:7px}
+
+.chip.other{border-style:dashed;color:#555}.chip.other.on{color:#fff;border-style:solid}
+.q .open{font:500 12px 'Geist';color:var(--mute);margin-top:8px;display:flex;gap:6px;align-items:center}
+.q .open:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.divider{display:flex;align-items:center;gap:10px;font:600 10.5px 'Geist';letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:6px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.composer.ask{border-color:var(--accent);box-shadow:0 -14px 0 #fff,0 16px 0 #fff,0 0 0 3px #ff6a2b22}
+.briefsec{font:600 10.5px 'Geist';letter-spacing:.1em;text-transform:uppercase;color:var(--crocd);margin:12px 0 2px}
+.bias{background:var(--bg);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:1fr 1.1fr;gap:16px}
+.bias b{display:block;font:800 17px 'Schibsted Grotesk';letter-spacing:-.01em}
+.bias .what{font-size:13.5px;color:#444;margin-top:3px}
+.bias .here{font-size:13.5px;border-left:2px solid var(--accent);padding-left:12px}
+.bias .here em{display:block;font:500 11.5px 'Geist';font-style:normal;color:#8a4a12;margin-top:6px}
+.biases{display:grid;gap:10px}
+.s1{background:#121212;color:#fff;border-radius:14px;padding:14px 16px;font-size:14px;margin-bottom:12px}
+.s1 b{color:var(--accent)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 4px}
+.vs>div{border:1px solid var(--line);border-radius:14px;padding:14px}
+.vs .num{font-size:36px}
+.vsrow{display:grid;grid-template-columns:150px 1fr 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.vsrow b{font-weight:600}
+@media (max-width:980px){.bias{grid-template-columns:1fr}}
+/* ---------- RUN ---------- */
+.run{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:center;min-height:calc(100vh - 160px);padding:30px 0 60px}
+.run .stage svg.big{max-width:360px}
+.run .jaw{animation:heroSnap 1.6s cubic-bezier(.6,0,.3,1) infinite}
+.run h2{font:800 clamp(28px,3.4vw,42px)/1.04 'Schibsted Grotesk';letter-spacing:-.04em;margin-bottom:6px}
+.steps{list-style:none;margin-top:20px}
+.steps li{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:start;padding:11px 0;border-top:1px solid var(--line);color:#a3a09a;transition:color .3s}
+.steps li .ic{width:20px;height:20px;border-radius:50%;border:2px solid #d6d3cb;margin-top:2px}
+.steps li.doing{color:var(--ink)}.steps li.doing .ic{border-color:#f0c48d;border-top-color:var(--accent);animation:sp 1s linear infinite}
+.steps li.done{color:var(--ink)}.steps li.done .ic{border:0;background:var(--good);display:grid;place-items:center}
+.steps li.done .ic:after{content:"✓";color:#fff;font-size:11px}
+.steps b{font-weight:600;display:block}
+.steps small{font-size:13px;color:var(--mute)}
+.steps .ct{font:500 13px 'Geist Mono';color:var(--mute)}
+.pbar{height:6px;background:#e4e1d9;border-radius:6px;overflow:hidden;margin-top:18px}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+
+/* ---------- RESULTS ---------- */
+.reshead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:28px}
+.filters{margin-top:14px}
+.shelf h4{font:800 18px 'Schibsted Grotesk';letter-spacing:-.02em;margin:22px 0 10px}
+.shelf h4 span{font:400 13px 'Geist';color:var(--mute);margin-left:8px;letter-spacing:0}
+.row-scroll{display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;padding:6px 4px 16px;scrollbar-width:thin}
+.tk{flex:0 0 196px;animation:deal .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes deal{from{opacity:0;transform:translateY(36px) rotate(2deg)}}
+.flip{perspective:900px;aspect-ratio:2/3;cursor:pointer}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .poster,.flip .back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.poster{border-radius:14px;overflow:hidden;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.poster .k{font:500 10px 'Geist Mono';letter-spacing:.08em;text-transform:uppercase;opacity:.85;position:relative;z-index:2}
+.poster .t{font-family:'Archivo';font-weight:800;line-height:.92;position:relative;z-index:2}
+.poster .c{font:500 10px 'Geist Mono';opacity:.85;position:relative;z-index:2}
+.poster .shape{position:absolute;border-radius:50%;background:currentColor;opacity:.13;animation:drift 12s ease-in-out infinite}
+@keyframes drift{50%{transform:translate(-14px,10px)}}
+.poster .slate{position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(115deg,currentColor 0 10px,transparent 10px 20px);opacity:.25}
+.back{transform:rotateY(180deg);background:#121212;color:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.4}
+.back .lbl{color:#8d8d8d}
+.back p{color:#ddd}
+.back .pr{font:600 11px 'Geist';background:#232323;border-radius:999px;padding:3px 8px;width:fit-content}
+.back .btn{margin-top:auto;padding:8px 10px;font-size:13px;border:0}
+.p1{background:#f5c518;color:#1a1505}.p1 .t{font-size:29px;font-stretch:70%}
+.p2{background:#13315c;color:#f4f1ea}.p2 .t{font-size:23px;font-stretch:112%}
+.p3{background:#e9e2d6;color:#1c1c1c}.p3 .t{font-size:32px;font-stretch:62%;font-weight:900}
+.p4{background:#c9412b;color:#fff4ea}.p4 .t{font-size:25px;font-stretch:85%}
+.p5{background:#1d1f22;color:#f5c518}.p5 .t{font-size:27px;font-stretch:75%}
+.p6{background:#2f6b4f;color:#eef6ef}.p6 .t{font-size:24px}
+.p7{background:#f3b6c8;color:#3a0f1d}.p7 .t{font-size:26px;font-stretch:80%}
+.under{margin-top:9px}.under b{font:600 14px 'Geist';display:block}
+.under span{font:500 11.5px 'Geist';color:var(--mute)}
+.hint{font-size:13px;color:var(--mute)}
+
+details.hw{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+details.hw>summary{list-style:none;cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:14px}
+details.hw>summary::-webkit-details-marker{display:none}
+details.hw>summary b{font:800 19px 'Schibsted Grotesk';letter-spacing:-.02em}
+details.hw>summary span{color:var(--mute);font-size:14px;flex:1}
+details.hw>summary:after{content:"+";font:400 26px/1 'Geist';color:var(--mute);transition:transform .25s}
+details.hw[open]>summary:after{transform:rotate(45deg)}
+details.hw .bd{padding:0 20px 20px}
+.hwtitle{font:800 28px 'Schibsted Grotesk';letter-spacing:-.03em;margin:46px 0 4px}
+.scanhead{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--bg);border-radius:14px;padding:10px 14px}
+.stat b{font:800 22px 'Schibsted Grotesk';letter-spacing:-.03em;display:block}
+.brands{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.brand{padding:16px;display:flex;flex-direction:column;gap:9px;background:var(--bg);border-radius:16px}
+.brand .bh{display:flex;align-items:center;gap:10px}
+.bl{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:800 16px 'Schibsted Grotesk';color:#fff}
+.brand h4{font:800 17px 'Schibsted Grotesk';letter-spacing:-.02em;line-height:1.1}
+.brand small{color:var(--mute);font-size:12px}
+.adline{background:#fff;border-radius:12px;padding:9px 11px;font-size:13px}
+.adline .src{display:flex;justify-content:space-between;font:500 10.5px 'Geist Mono';color:var(--mute);margin-bottom:3px}
+.scan2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}
+.bars,.gaps{padding:20px;border-radius:16px}
+.bars{background:var(--bg)}
+.bars h3,.gaps h3{font:800 20px 'Schibsted Grotesk';letter-spacing:-.03em;margin-bottom:12px}
+.bar2{display:grid;grid-template-columns:190px 1fr 46px;gap:12px;align-items:center;margin:8px 0;font-size:14px}
+.bar2 .t{height:10px;background:#fff;border-radius:6px;overflow:hidden}
+.bar2 .t i{display:block;height:100%;background:#121212;border-radius:6px}
+.bar2 s{text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.gaps{background:#121212;color:#fff}
+.gaps p{color:#a6a6a6;font-size:14px;margin-bottom:10px}
+.gaps .chip{background:#232323;color:#fff;border-color:#333;cursor:default}
+.gaps .chip.on{background:var(--accent);border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+.why-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.why-list div{background:var(--bg);border-radius:14px;padding:14px}
+.why-list b{display:block;font:800 16px 'Schibsted Grotesk';letter-spacing:-.01em;margin-bottom:3px}
+.why-list span{font-size:13.5px;color:#444}
+.why-list em{display:block;font:500 11.5px 'Geist';font-style:normal;color:#8a4a12;margin-top:6px}
+.cliche{display:flex;flex-wrap:wrap;gap:8px}
+.cliche s{background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+
+/* ---------- TAKE VIEWER ---------- */
+#take{background:#0e0e0e;color:#eee;min-height:calc(100vh - 56px)}
+.vtop{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:10px;flex-wrap:wrap}
+.vtop a{color:#bbb;font-size:14px}
+.vtop .btn{background:#1d1d1d;color:#fff;border-color:#2c2c2c}
+.vtop .btn.acc{background:var(--accent);border-color:var(--accent)}
+.viewer{display:grid;grid-template-columns:340px 1fr;gap:40px;padding-bottom:60px}
+.viewer>div:first-child{position:sticky;top:70px;align-self:start}
+.phone2{width:300px;aspect-ratio:9/16;border-radius:34px;border:8px solid #222;position:relative;overflow:hidden;margin:0 auto;box-shadow:0 30px 60px #0009}
+.fr{position:absolute;inset:0;padding:22px 20px;display:flex;flex-direction:column;transition:background .5s,color .5s}
+.fr .tcode{font:500 12px 'Geist Mono';display:flex;justify-content:space-between;opacity:.9}
+.fr .brandon{font:600 10px 'Geist';letter-spacing:.1em;text-transform:uppercase;background:#0003;border-radius:999px;padding:3px 8px}
+.fr .pic{font:800 24px/1.12 'Schibsted Grotesk';letter-spacing:-.02em;margin-top:auto;margin-bottom:auto}
+.fr .pic.anim{animation:picin .45s ease}
+@keyframes picin{from{opacity:0;transform:translateY(10px)}}
+.fr .super{align-self:flex-start;font:800 15px 'Archivo';background:#fff;color:#121212;padding:5px 10px;border-radius:6px;margin-bottom:10px}
+.fr .snd{font:500 12.5px 'Geist';opacity:.85;border-top:1px solid currentColor;padding-top:9px;min-height:40px}
+.ctrl{display:flex;align-items:center;gap:12px;margin:18px auto 0;width:300px}
+.play{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none;cursor:pointer;color:#fff;font-size:16px}
+.ctrl .tt{font:500 13px 'Geist Mono';color:#aaa}
+.vh .k{font:500 11px 'Geist Mono';color:#8d8d8d;letter-spacing:.08em}
+.vh h1{font:900 clamp(34px,4.6vw,60px)/.95 'Schibsted Grotesk';letter-spacing:-.05em;margin:6px 0 12px}
+.vh .meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.vh .meta span{font:600 10.5px 'Geist';letter-spacing:.1em;text-transform:uppercase;border:1px solid #333;padding:4px 9px;border-radius:999px;color:#ccc}
+.vh .logline{font-size:18px;color:#cfcfcf;max-width:720px}
+.vh .diff{margin-top:12px;font-size:14px;background:#2a1a0e;border-radius:12px;padding:10px 14px;color:#ffc79f;max-width:720px}
+.beats{display:grid;gap:10px;margin:20px 0 6px}
+.beatcard{background:#181818;border:1px solid #262626;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:70px 1fr;gap:12px;transition:border-color .3s,background .3s;cursor:pointer}
+.beatcard.on{border-color:var(--accent);background:#1e1612}
+.beatcard .bt{font:500 12px 'Geist Mono';color:var(--accent)}
+.beatcard b{display:block;font:700 15px 'Geist';color:#fff}
+.beatcard span{font-size:13.5px;color:#aaa}
+.scrub{position:relative;margin:24px 0 4px}
+.scrub svg{width:100%;height:56px;display:block}
+.ticks2{display:flex;gap:3px;margin-top:4px}
+.ticks2 a{flex:1;height:30px;border-radius:5px;background:#222;position:relative;transition:background .2s}
+.ticks2 a.br:after{content:"";position:absolute;left:50%;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--sun)}
+.ticks2 a.past{background:#3a2a20}
+.ticks2 a.cur{background:var(--accent)}
+.ticks2 a span{position:absolute;bottom:3px;left:0;right:0;text-align:center;font:500 9px 'Geist Mono';color:#888}
+.ticks2 a.cur span{color:#fff}
+.legend2{display:flex;gap:16px;font:500 11px 'Geist Mono';color:#888;margin:8px 0 20px;flex-wrap:wrap}
+.legend2 i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sun);margin-right:6px}
+.sslist{border-top:1px solid #262626;max-height:380px;overflow-y:auto}
+.ss{display:grid;grid-template-columns:44px 1.5fr 1fr 1fr;gap:14px;padding:10px 8px;border-bottom:1px solid #1d1d1d;font-size:13.5px;color:#9a9a9a;cursor:pointer;transition:background .2s,color .2s}
+.ss.on{background:#1e1612;color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+.ss .s{font:500 12px 'Geist Mono';color:var(--accent)}
+.ss.h{font:600 10px 'Geist';letter-spacing:.1em;text-transform:uppercase;color:#777;cursor:default;position:sticky;top:0;background:#0e0e0e}
+.ss .bdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sun);margin-right:6px;vertical-align:1px}
+.nomock{background:#181818;border-radius:16px;padding:24px;color:#bbb;margin-top:20px}
+
+/* ---------- MODAL ---------- */
+.modal{position:fixed;inset:0;background:#000a;z-index:90;display:none;place-items:center;padding:20px}
+.modal.on{display:grid;animation:fade .25s}
+.mbox{background:#fff;border-radius:22px;max-width:980px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+.mbox h3{font:800 26px 'Schibsted Grotesk';letter-spacing:-.03em}
+.mbox table{width:100%;border-collapse:collapse;font-size:12.5px;margin:14px 0}
+.mbox th,.mbox td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.mbox th{font:600 10px 'Geist';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:#faf9f6}
+.mbox td:first-child,.mbox td:nth-child(2){font-family:'Geist Mono';white-space:nowrap}
+.exopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.exopts div{border:1px solid var(--line);border-radius:14px;padding:14px}
+.exopts b{font:800 17px 'Schibsted Grotesk'}
+.exopts p{font-size:13.5px;color:#555;margin:4px 0 10px}
+
+/* ---------- MESSAGES ---------- */
+.msgs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.channel{padding:18px}
+.channel h4{font:800 20px 'Schibsted Grotesk';letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+.phone{background:#e9e1d6;border-radius:22px;padding:16px 12px;margin:14px 0;min-height:240px}
+.wa{background:#fff;border-radius:4px 14px 14px 14px;padding:10px 12px;font-size:14px;max-width:92%;box-shadow:0 1px 0 #0001}
+.wa .tm{font:500 10px 'Geist Mono';color:#999;text-align:right;margin-top:4px}
+.wa .cta{display:block;text-align:center;color:#0a7cff;font-weight:600;border-top:1px solid #eee;margin-top:8px;padding-top:8px}
+.mail{border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}
+.mail .from{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.mail .from b{display:block;font-size:14.5px}
+.mail .bd{padding:12px;font-size:14px}
+.push{background:#1d1f22;color:#fff;border-radius:16px;padding:12px;margin:14px 0;font-size:14px}
+.push .ap{font:500 11px 'Geist Mono';color:#aaa;display:flex;justify-content:space-between}
+.push b{display:block;margin:4px 0 2px}
+.frame{font:500 11.5px 'Geist';background:var(--bg);border-radius:999px;padding:3px 9px}
+.why2{font-size:13px;color:#444;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.why2 b{color:#121212}
+.law{display:inline-block;font:500 12.5px 'Geist';padding:5px 10px;border-radius:999px;background:var(--bg);margin:0 5px 5px 0}
+.law:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:1px}
+.law.w:before{background:var(--warn)}
+
+/* ---------- TEST ---------- */
+.testin{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:60px}
+.drop{padding:22px}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;margin-bottom:14px;flex-wrap:wrap}
+.seg span{font:500 13px 'Geist';padding:6px 14px;border-radius:999px;cursor:pointer}.seg span.on{background:#121212;color:#fff}
+.url{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:500 14px 'Geist Mono';flex-wrap:wrap}
+.thumb{margin-top:14px;aspect-ratio:16/9;border-radius:16px;background:linear-gradient(135deg,#2b2b2b,#121212);position:relative;display:grid;place-items:center;color:#fff;overflow:hidden}
+.thumb .pl{width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.thumb .pl:after{content:"";border-left:18px solid #121212;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.thumb small{position:absolute;left:14px;bottom:12px;font:500 12px 'Geist Mono';color:#ccc}
+.found{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.found div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px}
+.found b{display:block;font:800 17px 'Schibsted Grotesk'}
+.paste{display:none;border:1px solid var(--line);border-radius:14px;padding:14px;font:400 13.5px/1.6 'Geist Mono';color:#444;min-height:200px;white-space:pre-wrap}
+.report{display:grid;grid-template-columns:1fr 330px;gap:16px}
+.verdict{padding:24px}
+.verdict .big{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+.num{font:800 46px/1 'Schibsted Grotesk';letter-spacing:-.045em}
+.num small{font:500 15px 'Geist';color:var(--mute);letter-spacing:0}
+.cmp{font-size:13px;color:var(--mute)}
+.cmp b{color:var(--ink)}
+.t1{font:800 clamp(26px,3vw,38px)/1.05 'Schibsted Grotesk';letter-spacing:-.04em}
+.lawrow{display:grid;grid-template-columns:190px 70px 1fr 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;align-items:start}
+.lawrow .s{display:flex;gap:3px;padding-top:5px}.lawrow .s i{width:16px;height:6px;border-radius:3px;background:#dedcd5}.lawrow .s i.g{background:var(--good)}.lawrow .s i.y{background:var(--warn)}.lawrow .s i.r{background:var(--bad)}
+.lawrow .ev{color:#444}.lawrow .fx{color:#6b3a10}
+.tl{position:relative;height:96px;margin:10px 0 6px;background:var(--bg);border-radius:14px;overflow:hidden}
+.tl .b{position:absolute;top:0;bottom:0;background:#f5c51855;border-left:2px solid #e0b400}
+.tl .flag{position:absolute;top:8px;font:600 11px 'Geist';background:var(--bad);color:#fff;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.tl .flag.y{background:var(--warn)}
+.tl svg{position:absolute;inset:0;width:100%;height:100%}
+.ticks{display:flex;justify-content:space-between;font:500 10.5px 'Geist Mono';color:var(--mute)}
+.side{display:flex;flex-direction:column;gap:14px}
+.viewers{padding:20px}
+.vq{border-top:1px solid var(--line);padding:10px 0;font-size:13.5px}
+.vq .p{font:600 11px 'Geist';letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.fixes{padding:20px;background:#121212;color:#fff;border-color:#121212}
+.fixes ol{padding-left:18px;margin:10px 0 16px;font-size:14px;color:#ddd}
+.fixes li{margin-bottom:8px}
+.caveat{font-size:12.5px;color:var(--mute);margin-top:4px}
+
+.vhead{display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:start}
+.vsum{font-size:16px;color:#444;max-width:560px}
+.gauge{background:var(--bg);border-radius:16px;padding:14px 16px}
+.gnum{font:800 44px/1 'Schibsted Grotesk';letter-spacing:-.04em}.gnum small{font:500 15px 'Geist';color:var(--mute)}
+.gbar{position:relative;height:10px;border-radius:6px;margin:12px 0 6px;background:linear-gradient(90deg,var(--bad) 0 50%,var(--warn) 50% 70%,var(--good) 70%)}
+.gbar i{position:absolute;top:-5px;width:4px;height:20px;background:#121212;border-radius:2px;margin-left:-2px}
+.gzones{display:grid;grid-template-columns:50% 20% 30%;font:500 10.5px 'Geist';color:var(--mute)}
+.moments{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mo{border-radius:16px;padding:14px;position:relative;border:1px solid var(--line)}
+.mo .mt{font:500 12px 'Geist Mono';color:var(--mute)}
+.mo b{display:block;font:800 18px/1.15 'Schibsted Grotesk';letter-spacing:-.02em;margin:6px 0 4px}
+.mo p{font-size:13.5px;color:#444}
+.mo .tagm{display:inline-block;margin-top:10px;font:600 11px 'Geist';border-radius:999px;padding:3px 9px;color:#fff}
+.mo.bad{background:#fdf0ee}.mo.bad .tagm{background:var(--bad)}
+.mo.mid{background:#fdf6e6}.mo.mid .tagm{background:var(--warn)}
+.mo.good{background:#eef8f2}.mo.good .tagm{background:var(--good)}
+.gq{display:grid;grid-template-columns:70px 1fr 1.2fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.gq b{font-weight:600;display:block}.gq small{font:500 11px 'Geist';color:var(--mute)}
+.gq p{color:#444}.gq em{font-style:normal;color:#8a4a12;display:block;margin-top:2px}
+.ans{font:700 12px 'Geist';border-radius:999px;padding:4px 0;text-align:center;color:#fff}
+.ans.no{background:var(--bad)}.ans.part{background:var(--warn)}.ans.yes{background:var(--good)}
+.vs p.hint{margin-top:4px}
+.shelfnote{display:flex;gap:14px;align-items:center;background:#fff4e8;border:1px solid #f6d3b0;border-radius:16px;padding:12px 16px;margin-top:16px;font-size:14px;color:#5b3210}
+.shelfnote b{color:#121212}
+.shelfnote .ar{font:800 22px 'Schibsted Grotesk';color:var(--accent)}
+.flip:after{content:"Tap to flip ↻";position:absolute;left:50%;bottom:10px;transform:translateX(-50%) translateY(6px);font:600 11px 'Geist';background:#121212;color:#fff;padding:4px 9px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.flip{position:relative}.flip:hover:after{opacity:1;transform:translateX(-50%)}.flip.on:after{content:"Tap to flip back"}
+@media (max-width:980px){.vhead,.moments{grid-template-columns:1fr}.gq{grid-template-columns:60px 1fr}.gq p{grid-column:2}}
+.reslay{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.reslay #shelves{min-width:0}
+.talk{background:#121212;color:#fff;border-radius:22px;padding:20px;aspect-ratio:1/1.08;position:sticky;top:80px;margin-top:16px;display:flex;flex-direction:column}
+.talk .tsub{font-size:12.5px;color:#9a9a9a;margin:4px 0 12px}
+.talk ol{list-style:none;counter-reset:t;display:grid;gap:9px;font-size:13.5px;color:#ddd}
+.talk li{counter-increment:t;position:relative;padding-left:22px}
+.talk li:before{position:absolute;left:0;top:1px;content:counter(t);font:700 12px 'Geist Mono';color:var(--accent);padding-top:1px}
+.talk li b{color:#fff}
+.talk .tso{margin-top:auto;font-size:13px;color:#ffc79f;border-top:1px solid #2a2a2a;padding-top:10px}
+@media (max-width:980px){.reslay{grid-template-columns:1fr}.talk{position:static;aspect-ratio:auto}}
+/* ---------- ABOUT ---------- */
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;margin:50px 0 70px}
+.about h1{font:900 clamp(38px,5vw,66px)/.98 'Schibsted Grotesk';letter-spacing:-.05em;margin-bottom:24px}
+.about p{font-size:17.5px;line-height:1.6;color:#2b2b2b;margin-bottom:16px}
+.about .pull{font:800 26px/1.15 'Schibsted Grotesk';letter-spacing:-.03em;color:var(--ink);border-left:4px solid var(--accent);padding-left:16px;margin:26px 0}
+.author{padding:24px;position:sticky;top:90px;align-self:start}
+.av{width:72px;height:72px;border-radius:50%;background:#121212;color:#fff;display:grid;place-items:center;font:800 24px 'Schibsted Grotesk';margin-bottom:14px}
+.author b{font:800 22px 'Schibsted Grotesk';letter-spacing:-.02em;display:block}
+.author p{font-size:14.5px;color:#444;margin:8px 0 14px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.facts div{background:var(--bg);border-radius:14px;padding:12px}
+.facts b{font:800 24px 'Schibsted Grotesk'}
+
+@media (max-width:980px){
+  .nav{display:none}.kit{display:none}
+  .hero .in,.intake,.scan2,.report,.testin,.about,.run,.viewer{grid-template-columns:1fr}
+  .jobs,.how,.brands,.msgs,.why-list{grid-template-columns:1fr 1fr}
+  .brief,.author{position:static}
+  .lawrow{grid-template-columns:1fr 70px}.lawrow .ev,.lawrow .fx{grid-column:1/-1}
+  .bar2{grid-template-columns:130px 1fr 40px}
+  .ss{grid-template-columns:40px 1fr}.ss>span:nth-child(n+3){grid-column:2}
+}
+@media (max-width:600px){.jobs,.how,.brands,.msgs,.why-list,.exopts,.found{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- the croc: tail, body, a slate for a lower jaw, a clapper arm for an upper jaw (eyes and nostrils ride on the arm) -->
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="croc" viewBox="0 0 340 210">
+    <path d="M72 166 C44 176 22 170 12 150" stroke="#3aa66b" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <g fill="#23784a"><circle cx="82" cy="122" r="8"/><circle cx="104" cy="116" r="8"/><circle cx="126" cy="114" r="8"/></g>
+    <rect x="56" y="116" width="124" height="70" rx="34" fill="#3aa66b"/>
+    <circle cx="96" cy="146" r="5" fill="#2f9160"/><circle cx="118" cy="160" r="4" fill="#2f9160"/><circle cx="84" cy="164" r="3" fill="#2f9160"/>
+    <rect x="72" y="176" width="22" height="16" rx="7" fill="#23784a"/><rect x="138" y="176" width="22" height="16" rx="7" fill="#23784a"/>
+    <rect x="140" y="98" width="46" height="88" rx="20" fill="#3aa66b"/>
+    <rect x="156" y="128" width="168" height="58" rx="10" fill="#1d1f22"/>
+    <path d="M168 156 H312 M240 138 V180" stroke="#3a3d42" stroke-width="2"/>
+    <text x="172" y="150" class="chalk">SCENE</text><text x="172" y="176" class="chalkb">2PM</text>
+    <text x="252" y="150" class="chalk">TAKE</text><text x="252" y="176" class="chalkb slate-take">01</text>
+    <path d="M196 128 l7 -9 l7 9z M232 128 l7 -9 l7 9z M268 128 l7 -9 l7 9z M300 128 l6 -8 l6 8z" fill="#fff"/>
+    <g class="jaw">
+      <path d="M214 128 l7 9 l7 -9z M250 128 l7 9 l7 -9z M286 128 l7 9 l7 -9z" fill="#fff"/>
+      <rect x="156" y="104" width="172" height="24" rx="8" fill="#f4f1ea"/>
+      <path d="M180 104 l16 24 M210 104 l16 24 M240 104 l16 24 M270 104 l16 24 M300 104 l14 21" stroke="#1d1f22" stroke-width="10"/>
+      <ellipse cx="316" cy="104" rx="13" ry="7" fill="#3aa66b"/><circle cx="312" cy="102" r="2" fill="#1d1f22"/><circle cx="320" cy="102" r="2" fill="#1d1f22"/>
+      <circle cx="172" cy="98" r="15" fill="#3aa66b"/><circle cx="201" cy="96" r="15" fill="#3aa66b"/>
+      <g class="blinker"><ellipse cx="174" cy="96" rx="7" ry="9" fill="#fff"/><ellipse cx="203" cy="94" rx="7" ry="9" fill="#fff"/></g>
+      <circle cx="176" cy="98" r="4" fill="#121212"/><circle cx="205" cy="96" r="4" fill="#121212"/>
+    </g>
+  </symbol>
+</defs></svg>
+
+<!-- ================= TOP BAR ================= -->
+<div class="top"><div class="in">
+  <a class="logo" data-go="home">
+    <svg viewBox="0 0 36 32"><rect x="1" y="13" width="34" height="18" rx="4" fill="#fff"/><path d="M5 19 H31" stroke="#121212" stroke-width="1.4"/><g class="arm"><rect x="1" y="5" width="34" height="8" rx="2.5" fill="#fff"/><path d="M11 5 l5 8 M19 5 l5 8 M27 5 l5 8" stroke="#121212" stroke-width="3"/><circle cx="5" cy="4.5" r="3.4" fill="#3aa66b"/><circle cx="5.6" cy="4.3" r="1.4" fill="#121212"/></g></svg>
+    <span><span class="wm">fastcut</span><span class="by">by Sooraj Ram</span></span>
+  </a>
+  <nav class="nav">
+    <a data-go="ads">Write ads</a><a data-go="msg">Write messages</a><a data-go="test">Test an ad</a><a data-go="about">About</a>
+  </nav>
+  <div class="sp"></div>
+  <div class="kit" id="kitPill"><i style="background:#555"></i>No brand yet</div>
+  <a class="start" data-go="ads">Start a take</a>
+</div></div>
+
+<!-- ================= HOME ================= -->
+<section class="screen" id="home">
+  <div class="hero">
+    <div class="in">
+      <div>
+        <h1>Ads written for<br><span class="rot"><span>the fast mind.<br>the first two seconds.<br>the gut, not the brief.<br>the fast mind.</span></span></h1>
+        <p>People feel first and explain later. Fastcut writes ad scripts and messages for that fast mind, leaves out what every brand in your category already says, and tests any ad before you spend on it.</p>
+        <div class="ctas"><a class="btn acc" data-go="ads">Write ads →</a><a class="btn ghost" data-go="test">Test an ad</a><a class="btn ghost" data-go="msg">Write messages</a></div>
+      </div>
+      <div class="stage">
+        <svg class="big" viewBox="0 0 340 210"><use href="#croc"/></svg>
+        <div class="paper" id="heroPaper">
+          <div class="ph"><span id="hpTitle">TAKE 01 · THE DUPATTA BANDIT</span><span id="hpLen">REELS · 20s</span></div>
+          <ul id="hpLines"></ul>
+          <div id="hpBuilt"></div>
+        </div>
+      </div>
+    </div>
+    <div class="marquee"><div class="track">
+      <span class="tag">Cut from every take</span><s>"No white cast"</s><s>Girl applying on a beach</s><s>"SPF 50 PA++++"</s><s>"Dermatologist tested"</s><s>"Lightweight, non-greasy"</s><s>"Glow all day"</s><s>Slow-motion splash</s>
+      <span class="tag">Cut from every take</span><s>"No white cast"</s><s>Girl applying on a beach</s><s>"SPF 50 PA++++"</s><s>"Dermatologist tested"</s><s>"Lightweight, non-greasy"</s><s>"Glow all day"</s><s>Slow-motion splash</s>
+    </div></div>
+  </div>
+  <div class="wrap">
+    <div class="jobs">
+      <a class="job j1" data-go="ads"><div><h3>Write ads</h3><p>Second-by-second video scripts, from one take to five hundred, each built on a named behavioural principle.</p></div><span class="go">Start →</span><span class="deco"></span></a>
+      <a class="job j2" data-go="msg"><div><h3>Write messages</h3><p>Email, WhatsApp, SMS and push copy that follows the rules of the inbox, not the TV.</p></div><span class="go">Start →</span><span class="deco"></span></a>
+      <a class="job j3" data-go="test"><div><h3>Test an ad</h3><p>Paste a script or a YouTube link. Get a score, the moments that work and don't, and the three fixes that matter.</p></div><span class="go">Start →</span><span class="deco"></span></a>
+    </div>
+    <div class="howh">How it works</div>
+    <div class="how">
+      <div><span class="lbl">01</span><b>A short chat</b><p>Six to ten questions, most answered with a tap. The follow-ups depend on your answers.</p></div>
+      <div><span class="lbl">02</span><b>Fastcut does the homework</b><p>It reads what the biggest brands in your category are running and picks the principles that fit your brief.</p></div>
+      <div><span class="lbl">03</span><b>Your takes</b><p>Ideas that leave the clichés out, each written second by second, with the reason behind every beat.</p></div>
+      <div><span class="lbl">04</span><b>Test any ad</b><p>Score your own ad or a rival's, see where it loses people, and rewrite it with the fixes.</p></div>
+    </div>
+    <div class="byline"><span><b>Fastcut</b> · built by <b>Sooraj Ram</b></span><a data-go="about">Why this exists →</a></div>
+  </div>
+</section>
+
+<!-- ================= WRITE ADS: CHAT ================= -->
+<section class="screen" id="ads"><div class="wrap">
+  <div class="intro"><b class="t">Write ads</b>
+    <ol><li class="on"><i>1</i>Answer Fastcut's questions below. Most are a tap.</li><li><i>2</i>It reads your category and writes.</li><li><i>3</i>Flip, read and export your takes.</li></ol>
+    <small>About 3 minutes</small></div>
+  <div class="intake">
+    <div class="card chat" id="adsChat"></div>
+    <div class="card brief" id="adsBrief"></div>
+  </div>
+</div></section>
+
+<!-- ================= RUN (shared processing screen) ================= -->
+<section class="screen" id="run"><div class="wrap">
+  <div class="run">
+    <div class="stage"><svg class="big" viewBox="0 0 340 210"><use href="#croc"/></svg></div>
+    <div>
+      <span class="lbl" id="runKick">Working on it</span>
+      <h2 id="runTitle">Writing your takes.</h2>
+      <p class="sub" id="runSub" style="margin-bottom:0"></p>
+      <ul class="steps" id="runSteps"></ul>
+      <div class="pbar"><i id="runBar"></i></div>
+      <div class="next" style="margin:18px 0 0"><a class="btn acc" id="runGo" style="visibility:hidden"></a></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= WRITE ADS: RESULTS ================= -->
+<section class="screen" id="ads-results"><div class="wrap">
+  <div class="intro"><b class="t">Write ads</b>
+    <ol><li><i>✓</i>Brief</li><li><i>✓</i>Category read, takes written</li><li class="on"><i>3</i>Tap a poster to flip it. Open one to read it second by second.</li></ol></div>
+  <div class="reshead">
+    <div><div class="title">10 takes on the 2pm commute.</div><p class="sub" style="margin-bottom:0">Dhoop · Reels and Shorts · 20s and 15s · sound-off first · none of them use the six category clichés.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" data-go="ads">Edit the brief</a><a class="btn">Write 10 more</a><a class="btn pri" data-export>Export all · PDF / CSV</a></div>
+  </div>
+  <div class="filters" id="filters"><span class="chip on" data-f="all">All 10</span><span class="chip" data-f="b">Brand builders</span><span class="chip" data-f="s">Sellers</span></div>
+  <div class="reslay"><div id="shelves"></div>
+  <aside class="talk"><span class="lbl" style="color:#9a9a9a">What the other brands are saying</span>
+    <div class="tsub">154 live ads · 6 brands · 3 D2C, 2 household names, 1 emerging</div>
+    <ol>
+      <li><b>"No white cast."</b> In 74% of ads, usually the first line.</li>
+      <li><b>A number as the hero.</b> SPF 50, PA++++, on screen in 69%.</li>
+      <li><b>Texture talk.</b> Lightweight, non-greasy, matte: half of all ads.</li>
+      <li><b>Experts in coats.</b> Dermatologists and lab claims in 43%.</li>
+      <li><b>Beaches and pools.</b> Sunscreen as a holiday thing, not an everyday one.</li>
+    </ol>
+    <div class="tso">So your takes go the other way: everyday moments, one claim shown, the yellow tube in the first two seconds.</div>
+  </aside></div>
+
+  <div class="hwtitle">How Fastcut got here</div>
+  <p class="sub">Everything it did between your last answer and these takes. Open any part.</p>
+
+  <details class="hw"><summary><b>Your brief</b><span>13 answers: 4 about the brand (saved for next time), 9 about this ad</span></summary><div class="bd"><dl id="briefRecap"></dl></div></details>
+
+  <details class="hw"><summary><b>The category scan</b><span>6 sunscreen brands in India · 154 live ads · Meta Ad Library, YouTube</span></summary><div class="bd">
+    <div class="scanhead"><div class="stat"><span class="lbl">Brands</span><b>6</b></div><div class="stat"><span class="lbl">Live ads read</span><b>154</b></div><div class="stat"><span class="lbl">Running 30+ days</span><b>41</b></div><div class="stat"><span class="lbl">Scanned</span><b style="font-size:15px;margin-top:5px">Today, 11:40</b></div></div>
+    <div class="brands" style="grid-template-columns:repeat(3,1fr)">
+      <div class="brand"><div class="bh"><span class="bl" style="background:#1f5fa8">S</span><div><h4>Solrise</h4><small>38 live ads · mostly Reels</small></div></div>
+        <div class="adline"><div class="src"><span>Meta · Reel · 64 days</span><span>↗</span></div>"Zero white cast. Even on dusky skin."</div>
+        <div class="adline"><div class="src"><span>YouTube · 20s</span><span>↗</span></div>Dermatologist explains SPF vs PA ratings.</div></div>
+      <div class="brand"><div class="bh"><span class="bl" style="background:#c9412b">K</span><div><h4>Kavach</h4><small>31 live ads · statics + Reels</small></div></div>
+        <div class="adline"><div class="src"><span>Meta · static · 41 days</span><span>↗</span></div>"SPF 50 PA++++. Lightweight gel."</div>
+        <div class="adline"><div class="src"><span>Meta · carousel · 9 days</span><span>↗</span></div>"Buy 2 get 1 · Dermatologist tested"</div></div>
+      <div class="brand"><div class="bh"><span class="bl" style="background:#2f6b4f">L</span><div><h4>Lumen Lab</h4><small>27 live ads · creator-led</small></div></div>
+        <div class="adline"><div class="src"><span>YouTube · 30s</span><span>↗</span></div>Model on a beach, slow-motion splash, "glow all day".</div>
+        <div class="adline"><div class="src"><span>Meta · Reel · 12 days</span><span>↗</span></div>Creator 5-step routine, sunscreen as step 4.</div></div>
+      <div class="brand"><div class="bh"><span class="bl" style="background:#7b4bb7">A</span><div><h4>Aqua Veil</h4><small>22 live ads · Meta</small></div></div>
+        <div class="adline"><div class="src"><span>Meta · carousel · 33 days</span><span>↗</span></div>"Non-greasy. Non-sticky. Non-negotiable."</div>
+        <div class="adline"><div class="src"><span>Meta · Reel · 5 days</span><span>↗</span></div>Before/after tan, "Vitamin C boost".</div></div>
+      <div class="brand"><div class="bh"><span class="bl" style="background:#b5651d">T</span><div><h4>Tvacha Labs</h4><small>20 live ads · Meta</small></div></div>
+        <div class="adline"><div class="src"><span>Meta · Reel · 48 days</span><span>↗</span></div>Lab coat, ingredient list on screen, "clinically proven".</div>
+        <div class="adline"><div class="src"><span>Meta · static · 17 days</span><span>↗</span></div>"SPF 50 for oily skin. Matte finish."</div></div>
+      <div class="brand"><div class="bh"><span class="bl" style="background:#2a7f9e">S</span><div><h4>Sunday Skin</h4><small>16 live ads · Reels</small></div></div>
+        <div class="adline"><div class="src"><span>Meta · Reel · 22 days</span><span>↗</span></div>Pool party, friends compare tans.</div>
+        <div class="adline"><div class="src"><span>YouTube · Shorts</span><span>↗</span></div>"Reapply every 2 hours" reminder.</div></div>
+    </div>
+    <div class="scan2">
+      <div class="bars"><h3>What the whole category repeats</h3>
+        <div class="bar2"><s>"No white cast"</s><div class="t"><i style="width:74%"></i></div><b>74%</b></div>
+        <div class="bar2"><s>SPF / PA number on screen</s><div class="t"><i style="width:69%"></i></div><b>69%</b></div>
+        <div class="bar2"><s>"Lightweight, non-greasy"</s><div class="t"><i style="width:51%"></i></div><b>51%</b></div>
+        <div class="bar2"><s>Dermatologist / lab coat</s><div class="t"><i style="width:43%"></i></div><b>43%</b></div>
+        <div class="bar2"><s>Beach or pool visuals</s><div class="t"><i style="width:38%"></i></div><b>38%</b></div>
+        <div class="bar2"><s>"Glow"</s><div class="t"><i style="width:31%"></i></div><b>31%</b></div>
+        <p class="note">Share of the 154 ads using each. Ads running 30+ days count double: brands keep the ones that work.</p></div>
+      <div class="gaps"><h3>What nobody owns</h3>
+        <p>Moments no brand is using:</p><div><span class="chip on">The 2pm commute</span><span class="chip">Two-wheeler rides</span><span class="chip">Cricket nets</span></div>
+        <p style="margin-top:10px">Feelings no brand is using:</p><div><span class="chip on">Humour (5 of 154)</span><span class="chip on">Family (3 of 154)</span><span class="chip">Nostalgia (0)</span></div>
+        <p style="margin-top:10px">Your assets none of them can copy:</p><div><span class="chip on">The yellow tube</span><span class="chip on">"Bina dupatta"</span></div></div>
+    </div>
+    <p class="note">Mockup: brand names and ads are made up. In the real tool each ad links back to its Ad Library page.</p>
+  </div></details>
+
+  <details class="hw"><summary><b>What was cut</b><span>6 clichés no take is allowed to use</span></summary><div class="bd">
+    <div class="cliche"><s>"No white cast"</s><s>SPF number on screen</s><s>"Lightweight, non-greasy"</s><s>Dermatologist in a coat</s><s>Beach or pool</s><s>"Glow"</s></div>
+    <p class="note">Bring any of them back from the brief if you really need it.</p></div></details>
+
+  <details class="hw" open><summary><b>The science behind the takes</b><span>7 behavioural principles, each picked by something in your brief</span></summary><div class="bd">
+    <div class="s1">Most ads are judged by <b>System 1</b>: the fast, automatic mind that notices, feels and decides in a second or two, before the slow, reasoning <b>System 2</b> gets involved. So every take is built for the fast mind first. Here is what it leans on, and why.</div>
+    <div class="biases">
+      <div class="bias"><div><b>Distinctiveness (the isolation effect)</b><div class="what">When most things look alike, the one that's different is the one people notice and remember.</div></div><div class="here">154 rival ads repeat the same six claims, so every take leaves them out and uses a moment nobody owns.<em>From: the category scan · all 10 takes</em></div></div>
+      <div class="bias"><div><b>Distinctive brand assets</b><div class="what">The fast mind recognises a brand by its cues (a colour, a shape, a sound) before it reads the name.</div></div><div class="here">The yellow tube is in frame in the first two seconds of every take, and "bina dupatta" closes the brand builders.<em>From: what people already recognise · all 10 takes</em></div></div>
+      <div class="bias"><div><b>Framing</b><div class="what">The same fact lands differently depending on the frame around it.</div></div><div class="here">Their excuse is "I'm not going to the beach", so the takes frame sunscreen as an everyday commute thing.<em>From: what they tell themselves · takes 01, 03, 10</em></div></div>
+      <div class="bias"><div><b>Picture superiority</b><div class="what">People remember pictures far better than words, and most feeds play on mute.</div></div><div class="here">Each take tells its story in pictures; words come in as on-screen text.<em>From: sound-off first · all 10 takes</em></div></div>
+      <div class="bias"><div><b>Peak-end rule</b><div class="what">People judge an experience mostly by its high point and by how it ends.</div></div><div class="here">Every take peaks in its last third and ends on the brand, never on a disclaimer.<em>From: what they should feel at the end · brand builders</em></div></div>
+      <div class="bias"><div><b>Social proof</b><div class="what">When unsure, people copy what people like them do.</div></div><div class="here">Shown, never claimed: a tube passed round a canteen, the same tube on every hostel shelf.<em>From: college girls as the audience · takes 05, 09</em></div></div>
+      <div class="bias"><div><b>Price relativity (anchoring)</b><div class="what">A price feels big or small depending on what sits next to it.</div></div><div class="here">₹199 sits next to a ₹220 coffee, not next to rival sunscreens.<em>From: ₹199 as a true claim · take 07</em></div></div>
+    </div></div></details>
+
+<details class="hw"><summary><b>Research it checked</b><span>3 findings on short video, applied to this brief</span></summary><div class="bd">
+    <div class="why-list">
+      <div><b>Early brand, light touch</b><span>Showing the brand early helps people remember it, but heavy branding up front makes people skip. So: the pack in frame, no logo slam.</span></div>
+      <div><b>Feeling over claims</b><span>Ads that move people tend to build brands for longer than ads that list reasons.</span></div>
+      <div><b>Short means one idea</b><span>In 15–20 seconds, a second idea mostly costs you the first.</span></div>
+    </div></div></details>
+  <div style="height:70px"></div>
+</div></section>
+
+<!-- ================= TAKE VIEWER ================= -->
+<section class="screen" id="take"><div class="wrap">
+  <div class="vtop"><a data-go="ads-results">← All 10 takes</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" id="vPrev">← Previous</a><a class="btn" id="vNext">Next take →</a><a class="btn" id="vCopy">Copy script</a><a class="btn" data-export>Export · PDF / CSV</a><a class="btn acc" data-go="test-pick">Test this take</a></div></div>
+  <div class="viewer">
+    <div>
+      <div class="phone2"><div class="fr" id="fr"><div class="tcode"><span id="frT">00:00</span><span class="brandon" id="frB">Brand on screen</span></div><div class="pic" id="frPic"></div><div class="super" id="frSup"></div><div class="snd" id="frSnd"></div></div></div>
+      <div class="ctrl"><a class="play" id="vPlay">▶</a><span class="tt" id="vTT">0s / 20s</span><span class="tt" style="margin-left:auto">← → to step</span></div>
+    </div>
+    <div class="vh">
+      <div class="k" id="vK">TAKE 01 · BRAND BUILDER</div>
+      <h1 id="vTitle"></h1>
+      <div class="meta" id="vMeta"></div>
+      <p class="logline" id="vLog"></p>
+      <div class="diff" id="vDiff"></div>
+      <div id="vBody"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= MESSAGES ================= -->
+<section class="screen" id="msg"><div class="wrap">
+  <div class="intro"><b class="t">Write messages</b>
+    <ol><li class="on"><i>1</i>Answer three or four questions.</li><li><i>2</i>Fastcut writes one message per channel, to that channel's rules.</li><li><i>3</i>Copy or export.</li></ol>
+    <small>About a minute</small></div>
+  <div class="intake">
+    <div class="card chat" id="msgChat"></div>
+    <div class="card brief" id="msgBrief"></div>
+  </div>
+</div></section>
+
+<section class="screen" id="msg-results"><div class="wrap">
+  <div class="intro"><b class="t">Write messages</b>
+    <ol><li><i>✓</i>Brief</li><li><i>✓</i>Written</li><li class="on"><i>3</i>Swipe any message for 2 more versions, then copy or export.</li></ol></div>
+  <div class="title">Refill, 30 days in.</div>
+  <p class="sub">One message per channel. Each says why it's written that way.</p>
+  <div class="msgs">
+    <div class="card channel"><h4>WhatsApp <span class="frame">Gain · progress</span></h4>
+      <div class="phone"><div class="wa">Riya, 30 days of 2pm sun and your skin's still thanking you ☀️<br><br>Your tube's probably running low. Refill this week and it's 10% off.<span class="cta">Refill my Dhoop</span><div class="tm">10:02</div></div></div>
+      <div class="why2"><b>Why:</b> her own progress beats what others do in a nudge; one emoji, no word replaced; one clear invitation.</div>
+      <div style="margin-top:10px"><span class="law">Short</span><span class="law">Personal cue</span><span class="law">True offer</span></div></div>
+    <div class="card channel"><h4>Email <span class="frame">Gain · personal</span></h4>
+      <div class="mail"><div class="from"><b>Riya, your 2pm streak is 30 days long</b>Dhoop · the yellow tube</div><div class="bd">A month of commutes without the dupatta-bandit look. Most tubes run out around now, so here's 10% off your refill, this week only.<br><br><a class="btn pri" style="padding:8px 12px">Keep the streak going</a></div></div>
+      <div class="why2"><b>Why:</b> a name plus a reason to open beats a mystery subject; image-free so it works in any inbox.</div>
+      <div style="margin-top:10px"><span class="law">Subject earns the open</span><span class="law">One message</span></div></div>
+    <div class="card channel"><h4>Push <span class="frame">Progress</span></h4>
+      <div class="push"><div class="ap"><span>DHOOP</span><span>now</span></div><b>30 days of sun-safe commutes ☀️</b>Running low? Refill at 10% off this week.</div>
+      <div class="why2"><b>Why:</b> a title helps opens, buttons and images don't; one push only, because you said they already get 3 a week.</div>
+      <div style="margin-top:10px"><span class="law">Title</span><span class="law">Concrete reward</span><span class="law w">One push, not three</span></div></div>
+  </div>
+  <div class="next"><a class="btn" data-go="msg">← Edit the brief</a><a class="btn pri">Copy all</a><a class="btn acc">Export CSV</a></div>
+</div></section>
+
+<!-- ================= TEST AN AD ================= -->
+<section class="screen" id="test"><div class="wrap">
+  <div class="intro"><b class="t">Test an ad</b>
+    <ol><li class="on"><i>1</i>Paste a YouTube link or a script.</li><li><i>2</i>Say what the ad was meant to do.</li><li><i>3</i>Get the score, where it loses people, and three fixes.</li></ol>
+    <small>About 2 minutes</small></div>
+  <div class="testin">
+    <div class="card drop">
+      <span class="lbl">1 · The ad</span>
+      <div class="seg" id="tseg" style="margin-top:8px"><span class="on" data-m="yt">YouTube link</span><span data-m="sc">Paste a script</span><span data-m="tk">One of my takes</span></div>
+      <div id="tm-yt">
+        <div class="url">▶ youtube.com/watch?v=dhoop-summer-30s <span style="margin-left:auto;color:var(--good)">found</span></div>
+        <div class="thumb"><div class="pl"></div><small>Dhoop · "Summer Ready" · 0:30</small></div>
+        <div class="found"><div><b>0:30</b>length</div><div><b>64 words</b>transcript found</div><div><b>30 frames</b>one per second</div></div>
+      </div>
+      <div class="paste" id="tm-sc">0–3s  Beach. A model walks out of the sea in slow motion.
+3–8s  VO: "This summer, say no to white cast."
+8–12s Close-up of cream on skin. Super: SPF 50 PA++++.
+12–20s VO: "Lightweight. Non-greasy. Sweat-proof. Dermatologist tested."
+20–26s Friends laugh at a beach café.
+26–30s End card: Dhoop logo. "Summer ready."</div>
+      <div id="tm-tk" style="display:none"><p class="hint" style="margin-bottom:8px">Pick one of the takes you wrote today:</p><span class="chip on">01 · The Dupatta Bandit</span><span class="chip">02 · Bus Stop Mirror</span><span class="chip">07 · ₹199 vs One Summer</span></div>
+    </div>
+    <div class="card brief">
+      <span class="lbl">2 · Whose ad, and what was it for?</span>
+      <dl style="margin-top:10px">
+        <div class="row"><dt>Brand</dt><dd>Dhoop <span class="tag">spotted on the end card</span></dd></div>
+        <div class="row"><dt>Category</dt><dd>Sunscreen · India</dd></div>
+        <div class="row"><dt>Meant to</dt><dd><span class="chip on">Make it famous</span><span class="chip">Get considered</span><span class="chip">Sell now</span><div class="hint">The score is weighted for this job.</div></dd></div>
+        <div class="row"><dt>Runs on</dt><dd>YouTube · 30s <span class="tag">from the link</span></dd></div>
+        <div class="row"><dt>Run alongside</dt><dd><span class="hint" style="display:block;margin-bottom:6px">Optional: test one rival's ad the same way, side by side.</span><span class="chip on">Solrise · "Zero white cast" Reel</span><span class="chip">Kavach · SPF 50 static</span><span class="chip other">Paste a rival link…</span><span class="chip">No rival</span></dd></div>
+      </dl>
+      <a class="btn acc" data-go="test-run" style="width:100%;margin-top:14px">Test this ad</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="screen" id="test-report"><div class="wrap">
+  <div class="intro"><b class="t">Test an ad</b>
+    <ol><li><i>✓</i>The ad</li><li><i>✓</i>The job</li><li class="on"><i>3</i>The report: the verdict first, the three fixes on the right.</li></ol></div>
+  <div class="report">
+    <div class="card verdict">
+      <span class="lbl">Dhoop · "Summer Ready" · YouTube · 30s · tested as a fame ad</span>
+      <div class="vhead">
+        <div>
+          <div class="t1" style="margin:8px 0 8px">Looks like every other sunscreen ad until second 22.</div>
+          <p class="vsum">The ending is good. Nobody waits for it: by the time Dhoop shows up, most people have scrolled past.</p>
+        </div>
+        <div class="gauge">
+          <div class="gnum">5.2<small>/10</small></div>
+          <div class="gbar"><i style="left:52%"></i></div>
+          <div class="gzones"><span>Rethink</span><span>Fix</span><span>Ready</span></div>
+        </div>
+      </div>
+
+      <div class="lbl" style="margin:24px 0 10px">The 30 seconds, the way a busy viewer meets them</div>
+      <div class="moments">
+        <div class="mo bad"><span class="mt">0–3s</span><b>"A beach ad."</b><p>A model walks out of the sea. Could be any brand. This is where most thumbs move on.</p><span class="tagm">Lost them</span></div>
+        <div class="mo mid"><span class="mt">12–20s</span><b>"Four claims, one voice."</b><p>Lightweight, non-greasy, sweat-proof, tested. Too much to keep; none of it sticks.</p><span class="tagm">Drifting</span></div>
+        <div class="mo good"><span class="mt">22–30s</span><b>"Oh, it's Dhoop."</b><p>Friends laugh at a café, the logo lands. A real feeling, but it comes too late.</p><span class="tagm">Won back, late</span></div>
+      </div>
+
+      <div class="lbl" style="margin:24px 0 4px">Where attention rises and falls</div>
+      <div class="tl">
+        <div class="b" style="left:73%;width:27%"></div>
+        <svg viewBox="0 0 600 96" preserveAspectRatio="none"><path d="M0 66 C80 64 160 66 240 62 S360 60 420 56 S470 22 510 20 S570 40 600 36" fill="none" stroke="#ff6a2b" stroke-width="3"/></svg>
+        <span class="flag" style="left:2%">No brand till 22s</span>
+        <span class="flag y" style="left:30%;top:40px">Beach + "no white cast"</span>
+        <span class="flag y" style="left:60%;top:64px">VO lists 4 claims</span>
+      </div>
+      <div class="ticks"><span>0s</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30s</span></div>
+      <p class="note">Orange line: how much it makes people feel. Yellow band: the brand is on screen.</p>
+
+      <div class="lbl" style="margin:24px 0 4px">Five questions the gut asks in the first few seconds</div>
+      <div class="gq"><span class="ans no">No</span><div><b>Did I know whose ad it was within two seconds?</b><small>Brand early</small></div><p>First brand cue at 0:22. <em>Fix: the yellow tube in the opening shot.</em></p></div>
+      <div class="gq"><span class="ans no">No</span><div><b>Was it different from other sunscreen ads?</b><small>Distinctiveness</small></div><p>Beach, "no white cast", an SPF number: the three most repeated things in the category. <em>Fix: an everyday moment nobody owns.</em></p></div>
+      <div class="gq"><span class="ans part">Partly</span><div><b>Did it show me, or tell me?</b><small>Picture superiority</small></div><p>Mostly told: a voiceover over product shots. <em>Fix: show one claim, drop three.</em></p></div>
+      <div class="gq"><span class="ans part">Partly</span><div><b>Did it make me feel something?</b><small>Emotion · peak-end</small></div><p>One real laugh at 0:24. Good, but late. <em>Fix: bring the laugh forward.</em></p></div>
+      <div class="gq"><span class="ans yes">Yes</span><div><b>Was it about one thing?</b><small>One message</small></div><p>Everything points to "summer-ready skin". <em>Keep it.</em></p></div>
+
+      <div class="lbl" style="margin:24px 0 8px">Next to one rival</div>
+      <div class="vs"><div><span class="lbl">Yours · "Summer Ready"</span><div class="num">5.2<small> / 10</small></div><p class="hint">Brand at 0:22 · feeling arrives late</p></div><div><span class="lbl">Solrise · "Zero white cast" Reel</span><div class="num">7.1<small> / 10</small></div><p class="hint">Orange cap at 0:01 · one claim, shown</p></div></div>
+      <p class="note">They win on the first two seconds, not on the idea. Yours has the better ending.</p>
+
+      <details class="hw" style="margin-top:18px;background:var(--bg);border:0"><summary><b style="font-size:16px">How the score works</b><span>in two lines</span></summary><div class="bd" style="font-size:14px;color:#444">
+        <p>Fastcut checks the ad second by second against 15 rules about how the fast mind notices, feels and remembers, weighted for the job you picked. Under 5: rethink it. 5 to 7: fixable. Over 7: ready to run. A rival is scored the same way.</p></div></details>
+    </div>
+<div class="side">
+      <div class="card fixes">
+        <span class="lbl" style="color:#999">The three fixes that matter</span>
+        <ol><li>Show the yellow tube in the first two seconds.</li><li>Replace the beach with the 2pm commute.</li><li>Cut the voiceover to one claim; let the laugh carry it.</li></ol>
+        <a class="btn acc" data-go="rewrite" style="width:100%">Rewrite with these fixes →</a>
+      </div>
+      <div class="card viewers">
+        <span class="lbl">How 12 simulated viewers reacted</span>
+        <div class="vq"><div class="p">Sceptic · 4 of 12</div>"Another beach ad. Which brand was it?"</div>
+        <div class="vq"><div class="p">Balanced · 5 of 12</div>"Liked the laugh at the end. Didn't catch the name until then."</div>
+        <div class="vq"><div class="p">Enthusiast · 3 of 12</div>"₹199 for SPF 50 is good, I'd try it."</div>
+        <div class="vq"><div class="p">Top objection</div>"Every sunscreen says no white cast."</div>
+      </div>
+      <p class="caveat">A pre-screen, not a sales forecast: use it to compare and improve ads before real testing. Model and date are logged with every report.</p>
+    </div>
+  </div>
+  <div class="next"><a class="btn" data-go="test">← Test another</a><a class="btn">Download report (PDF)</a></div>
+</div></section>
+
+<!-- ================= ABOUT ================= -->
+<section class="screen" id="about"><div class="wrap">
+  <div class="about">
+    <div>
+      <span class="lbl">About</span>
+      <h1>Why this exists.</h1>
+      <p>Today's marketing needs a huge volume of content, fast. Brands turn to AI, but standard models write what has already been written: they learn from the ads that exist and hand back more of the same. So ads blur together, and teams that can't test thousands of versions end up approving copy on a hunch, choosing what sounds nice over what actually moves a purchase.</p>
+      <p>Fastcut is built the other way round. It starts from how people actually decide: fast, on feeling, and mostly before they think. Every take is written to a behavioural principle, every message to the rules of its channel, and every test looks at an ad the way a busy viewer meets it, in the first few seconds.</p>
+      <div class="pull">Marketing isn't about sounding cool. If it doesn't sell, it isn't the right take.</div>
+      <p>It isn't a generic AI hallucinating internet pointers. The engine is built on six years of consumer insight work, handwritten notes on why real people buy and why they walk away, more than a hundred behavioural principles, and some of the best research ever done on attention, emotion and advertising.</p>
+      <p><b>How it works.</b> You describe the ad in a short chat. Fastcut reads what the biggest brands in your category are running, leaves out what they all repeat, and writes takes that are built on named principles, not written by feel. Every output tells you which principle it used and why, so you get a rationale you can defend.</p>
+      <p><b>The score.</b> Only tested ads get a score. Takes Fastcut writes don't; each shows the principles it was built on instead. The test scores an ad against laws drawn from that research, weighted for what the ad is meant to do, and shows the gap between where it is and where it could be.</p>
+    </div>
+    <div class="card author">
+      <div class="av">SR</div>
+      <b>Sooraj Ram</b>
+      <p>Built by Sooraj Ram. Six years in consumer insights, a lot of reading on why people buy, and two earlier tools that taught me what to leave out.</p>
+      <div class="facts"><div><b>100+</b><br><span class="lbl">principles</span></div><div><b>30+</b><br><span class="lbl">laws with checks</span></div></div>
+      <a class="btn acc" data-go="ads" style="width:100%;margin-top:16px">Write your first take</a>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= EXPORT MODAL ================= -->
+<div class="modal" id="exModal"><div class="mbox">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3>Export</h3><p class="hint">Every take, one row per second. Here's the start of the CSV.</p></div><a class="btn" id="exClose">Close</a></div>
+  <table><thead><tr><th>Take</th><th>Second</th><th>Picture</th><th>Sound / voice</th><th>On-screen text</th><th>Brand on screen</th><th>Principle</th></tr></thead><tbody id="exRows"></tbody></table>
+  <div class="exopts">
+    <div><b>CSV</b><p>One row per second for all 10 takes (175 rows). Opens in Excel or Sheets; ready for a production sheet.</p><a class="btn pri">Download CSV</a></div>
+    <div><b>PDF</b><p>One page per take: poster, logline, the principles, and the second-by-second script as a shooting table.</p><a class="btn pri">Download PDF</a></div>
+  </div>
+</div></div>
+
+<script>
+/* big crocs get their own copy of the drawing so their jaws can animate */
+document.querySelectorAll('svg.big').forEach(s=>s.innerHTML=document.getElementById('croc').innerHTML);
+/* ---------------- data ---------------- */
+const TAKES=[
+ {id:'01',t:'THE DUPATTA BANDIT',n:'The Dupatta Bandit',p:'p1',f:'b',len:20,pr:'Distinctiveness',log:"A daughter swaps her mother's dupatta-as-sunscreen for the yellow tube, and the dupatta goes back to being what it always was: style.",un:"No white-cast claim, no SPF number, no beach. Only 3 of 154 category ads use family.",feel:'Amused → warm → proud'},
+ {id:'02',t:'Bus Stop Mirror',n:'Bus Stop Mirror',p:'p2',f:'b',len:20,pr:'Peak-end',log:'A bus-stop glass becomes a mirror, and everyone waiting checks their tan.',un:'No product claim at all until the end card.',feel:'Curious → amused'},
+ {id:'03',t:'SHADE IS A FRIEND',n:'Shade Is a Friend',p:'p3',f:'b',len:20,pr:'Mirroring',log:'A girl hops from shade to shade on her walk home, until the yellow tube lets her walk in the sun.',un:'Uses the commute, a moment no rival uses.',feel:'Tense → free'},
+ {id:'04',t:"Nani's Umbrella",n:"Nani's Umbrella",p:'p6',f:'b',len:20,pr:'Fluent innovation',log:"Nani's black umbrella and the yellow tube: same job, fifty years apart.",un:'Nostalgia: 0 of 154 category ads.',feel:'Warm → proud'},
+ {id:'05',t:'THE YELLOW HANDOFF',n:'The Yellow Handoff',p:'p5',f:'b',len:20,pr:'Social proof',log:'One tube is passed hand to hand across a college canteen.',un:'Shows a crowd choosing, not an expert telling.',feel:'Playful → belonging'},
+ {id:'06',t:'Tan Line Receipt',n:'Tan Line Receipt',p:'p7',f:'s',len:15,pr:'Concreteness',log:'A watch comes off and the tan line reads like a receipt for a summer of commutes.',un:'A concrete result, not "protection".',feel:'Oops → relief'},
+ {id:'07',t:'₹199 vs One Summer',n:'₹199 vs One Summer',p:'p4',f:'s',len:15,pr:'Price relativity',log:'One tube costs less than one coffee and lasts the whole summer.',un:'Price framed against a coffee, not against rivals.',feel:'Sceptical → convinced'},
+ {id:'08',t:'4 HOURS OF SWEAT',n:'4 Hours of Sweat',p:'p2',f:'s',len:15,pr:'Precision',log:'A stopwatch runs through a sweaty afternoon; the yellow tube holds for all four hours.',un:'A precise number beats "long-lasting".',feel:'Tense → triumphant'},
+ {id:'09',t:'Hostel Shelf',n:'Hostel Shelf',p:'p3',f:'s',len:15,pr:'Social proof',log:'Every shelf in a hostel corridor has the same yellow tube.',un:'Popularity shown, never claimed.',feel:'Curious → in'},
+ {id:'10',t:'BEFORE THE AUTO',n:'Before the Auto',p:'p1',f:'s',len:15,pr:'Habit',log:'Keys, phone, yellow tube: the three things she grabs before the auto.',un:'Ties the brand to a routine, not a season.',feel:'Routine → ready'}
+];
+const SCRIPTS={
+ '01':{beats:[[0,2,'Brand early','The yellow cap is in frame before anyone speaks.','#f5c518','#1a1505'],[3,8,"Show, don't tell",'Sweat-proof is seen on screen, never argued.','#ffe27a','#1a1505'],[9,14,'Change the meaning','The dupatta goes from shield to style: the peak of the feeling.','#13315c','#f4f1ea'],[15,19,'End on a high','Brand and warmth together at the close.','#f5c518','#1a1505']],
+  rows:[
+  ['Bus stop, 2pm glare. A girl wrapped in her mother\'s dupatta like a bandit.','Street noise.','',1],
+  ['Close: a yellow Dhoop cap pokes out of her tote.','Mother, off-screen: "Cover properly!"','',1],
+  ['She rolls her eyes at the camera.','','2:07 PM · 41°C',1],
+  ['She unwinds the dupatta in one long pull.','Whoosh.','',0],
+  ['Squeezes the yellow tube. A dot on her palm.','A soft squeeze.','',1],
+  ['Rubs it in. No streaks, no fuss.','','Sweat-proof. 4 hours.',1],
+  ['She looks at her mother, deadpan.','"Maa. It\'s not 1998."','',0],
+  ['Mother, sweating under her own dupatta, squints at the tube.','','',1],
+  ['Daughter holds the tube out to her.','','',1],
+  ['Mother tries a dot on the back of her hand.','A light tabla loop comes in.','',1],
+  ['She checks herself in the bus-stop glass.','Tabla.','',0],
+  ['Her face goes from suspicious to impressed.','Tabla.','',0],
+  ['She laughs, loud enough that a stranger turns.','Laugh.','',0],
+  ['She swings the dupatta round her neck. A scarf now.','Tabla builds.','',0],
+  ['Daughter claps once.','Clap, on the beat.','',0],
+  ['Both strike a pose as the bus pulls in.','Tabla lifts.','',0],
+  ['They board. Sunlight floods the bus.','','',0],
+  ['Mother\'s scarf flutters out of the window.','Sung: "Dhoop mein…"','',0],
+  ['End frame: yellow tube and sun mark on a yellow field.','Sung: "…bina dupatta."','Dhoop',1],
+  ['Hold the end frame.','','Dhoop. Bina dupatta.',1]],
+  feel:'M0 44 C30 42 50 36 80 34 S140 42 180 38 S260 16 300 10 S360 18 400 14'},
+ '07':{beats:[[0,2,'Price, made small','₹199 next to a ₹220 coffee makes it feel tiny.','#c9412b','#fff4ea'],[3,9,"Show, don't tell",'Months pass; the same tube is still going.','#f3b6c8','#3a0f1d'],[10,12,'Concrete proof','No tan line at the wrist, then an empty coffee cup.','#e9e2d6','#1c1c1c'],[13,14,'One clear action','Brand, price, one button.','#c9412b','#fff4ea']],
+  rows:[
+  ['Full frame: the yellow tube with a ₹199 tag.','Cash-register ding.','₹199',1],
+  ['A hand sets a coffee cup next to it.','','₹220',1],
+  ['Cup and tube, side by side. A beat.','','',1],
+  ['Cut: a wall calendar. April.','Page flip.','',0],
+  ['May. Sweat on a bus window.','Page flip.','',0],
+  ['June. 2pm glare on the road.','Page flip.','',0],
+  ['Same yellow tube, in her tote. Still going.','','',1],
+  ['She squeezes. Still plenty left.','','Sweat-proof. 4 hours.',1],
+  ['Applies it at the bus stop, no mirror needed.','','',1],
+  ['Rides off on the back of a scooter.','Traffic.','',0],
+  ['Close: no tan line at her wrist.','','',0],
+  ['The coffee cup, empty, lands in a bin.','Thunk.','',0],
+  ['Her, smiling into the sun.','VO: "One coffee. Or one summer."','',0],
+  ['End frame: yellow tube and sun mark.','','Dhoop · ₹199',1],
+  ['Hold. Shop button.','','Shop now',1]],
+  feel:'M0 30 C40 32 60 34 100 30 S170 24 220 20 S300 16 340 12 S380 10 400 12'}
+};
+
+/* ---------------- routing ---------------- */
+const screens=[...document.querySelectorAll('.screen')];
+const navMap={ads:'ads','ads-results':'ads',take:'ads',msg:'msg','msg-results':'msg',test:'test','test-report':'test',about:'about'};
+const RUNS={};
+let current='home', curTake='01', playT=null;
+function show(id,opt){
+  if(RUNS[id]){ startRun(id); setActive('run',id); return; }
+  if(id==='test-pick'){ show('test'); pickMode('tk'); return; }
+  if(!document.getElementById(id))id='home';
+  if(id==='take'){ renderTake(opt||curTake); }
+  stopPlay();
+  setActive(id,id);
+  if(id==='ads') adsChat.init();
+  if(id==='msg') msgChat.init();
+  if(id==='ads-results') renderShelves();
+}
+function setActive(sec,hash){
+  current=hash;
+  screens.forEach(s=>s.classList.toggle('on',s.id===sec));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',navMap[a.dataset.go]===(navMap[hash]||navMap[{'ads-run':'ads','msg-run':'msg','test-run':'test',rewrite:'ads'}[hash]])));
+  const h=hash==='take'?'take-'+curTake:hash;
+  if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+  window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();show(t.dataset.go)}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-export]')){e.preventDefault();openExport()}});
+
+/* ---------------- hero: each snap writes a line ---------------- */
+const HERO=[
+ {take:'01',title:'THE DUPATTA BANDIT',len:'REELS · 20s',built:'Built on: distinctiveness · peak-end',lines:[['0s','Bus stop, 2pm glare. A yellow cap pokes out of her tote.'],['1s','Mother, off-screen: "Cover properly!"'],['4s','She unwinds the dupatta, squeezes the yellow tube.'],['9s','Mother tries a dot, laughs at the bus window.'],['18s','Sung: "Dhoop mein, bina dupatta."']]},
+ {take:'02',title:'BUS STOP MIRROR',len:'SHORTS · 15s',built:"Built on: social proof · show, don't tell",lines:[['0s','A yellow tube on a bus-stop bench. Nobody near it.'],['2s','Three strangers glance at it, then at the sun.'],['6s','One by one, each takes a dot.'],['11s','The tube is back on the bench, lighter.'],['14s','On screen: "Dhoop. Shared at every stop."']]},
+ {take:'07',title:'₹199 VS ONE SUMMER',len:'REELS · 15s',built:'Built on: price relativity · brand early',lines:[['0s','A ₹199 tag on the yellow tube, full frame.'],['2s','A ₹220 coffee lands beside it.'],['5s','A calendar flips: April, May, June.'],['12s','VO: "One coffee. Or one summer."'],['14s','End frame: yellow tube and sun mark.']]}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hT=0,hStep=0;
+function heroBeat(){
+  const tk=HERO[hT], ul=document.getElementById('hpLines'), built=document.getElementById('hpBuilt');
+  if(hStep===0){ ul.innerHTML='';built.innerHTML='';document.getElementById('hpTitle').textContent='TAKE '+tk.take+' · '+tk.title;document.getElementById('hpLen').textContent=tk.len;document.querySelectorAll('.slate-take').forEach(s=>s.textContent=tk.take); }
+  if(hStep<tk.lines.length){
+    const [tc,txt]=tk.lines[hStep]; const li=document.createElement('li'); li.innerHTML='<b>'+tc+'</b><span></span>'; ul.appendChild(li);
+    const sp=li.querySelector('span'); let i=0; const caret='<span class="caret"></span>';
+    const iv=setInterval(()=>{i+=2;sp.innerHTML=txt.slice(0,i)+(i<txt.length?caret:'');if(i>=txt.length)clearInterval(iv)},22);
+  } else if(hStep===tk.lines.length){ built.innerHTML='<div class="built">'+tk.built+'</div>'; }
+  hStep++; if(hStep>tk.lines.length+1){hStep=0;hT=(hT+1)%HERO.length;}
+}
+if(reduce){ const tk=HERO[0]; document.getElementById('hpLines').innerHTML=tk.lines.map(l=>'<li><b>'+l[0]+'</b><span>'+l[1]+'</span></li>').join(''); document.getElementById('hpBuilt').innerHTML='<div class="built">'+tk.built+'</div>'; }
+else { /* time each line to the snap (62% of the 3.2s cycle) */ setTimeout(()=>{heroBeat();setInterval(heroBeat,3200)},1984); }
+
+/* ---------------- chat engine ----------------
+   Question types: 'pick' (one chip, plus "Other…" to write in), 'multi' (several chips, plus "Other…"), 'open' (typed, conversational).
+   Follow-ups carry a law: they show why they're asked. The brand questions run once and are saved as the brand kit. */
+let KIT=null; // {name, rows:[[label,answer],...]}
+function setKit(name){const k=document.getElementById('kitPill');k.innerHTML='<i></i>'+name+' Sunscreen ▾'}
+function Chat(opts){
+  const chat=document.getElementById(opts.chat), brief=document.getElementById(opts.brief);
+  let qs=[], i=0, answers={}, started=false, extra=false, pending=null, sel=[], composer, inp, lastSec=null;
+  const all=()=>extra?qs.concat(opts.extra||[]):qs;
+  const scrollEnd=()=>setTimeout(()=>chat.scrollTo({top:chat.scrollHeight,behavior:'auto'}),30);
+  function bot(html){const d=document.createElement('div');d.innerHTML='<div class="who"><svg viewBox="40 80 300 120"><use href="#croc" width="340" height="210"/></svg>Fastcut</div>'+html;chat.insertBefore(d,composer);scrollEnd();return d}
+  function line(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;chat.insertBefore(d,composer);scrollEnd();return d}
+  function head(){return 'Question '+Math.min(i+1,all().length)+' of '+(extra?all().length:'about '+qs.length)+' · never more than 15'}
+  function askMode(on,ph){composer.classList.toggle('ask',on);inp.placeholder=ph||'Type, or tap a suggestion…';if(on)inp.focus({preventScroll:true})}
+  function init(){
+    if(started)return; started=true; chat.innerHTML=''; i=0; answers={}; extra=false; lastSec=null;
+    qs=(KIT?[]:opts.brandQs).concat(opts.qs);
+    const h=document.createElement('div');h.className='chathead';h.innerHTML='<span class="hc">'+head()+'</span><span><a data-fill>Fill it in for me (demo)</a> · <a data-reset>Start over</a></span>';chat.appendChild(h);
+    composer=document.createElement('div');composer.className='composer';composer.innerHTML='<input placeholder="Type, or tap a suggestion…"><a class="btn pri" style="padding:7px 12px">Send</a>';chat.appendChild(composer);
+    inp=composer.querySelector('input');
+    const send=()=>{const v=inp.value.trim();if(!pending)return;const q=all()[i];
+      if(q.type==='multi'){const parts=sel.filter(x=>x!=='Other…');if(v)parts.push(v);if(!parts.length)return;answer(parts.join(' + '))}
+      else if(v)answer(v);inp.value=''};
+    composer.querySelector('a').onclick=send; inp.onkeydown=e=>{if(e.key==='Enter')send()};
+    h.querySelector('[data-fill]').onclick=()=>autofill();
+    h.querySelector('[data-reset]').onclick=()=>{started=false;pending=null;init()};
+    bot('<div class="q">'+(KIT?opts.openKit:opts.openNew)+'</div>');
+    drawBrief(); ask();
+  }
+  function ask(){
+    const q=all()[i]; if(!q){finish();return}
+    chat.querySelector('.hc').textContent=head();
+    if(q.sec!==lastSec){lastSec=q.sec;line('divider',q.sec==='brand'?'The brand · asked once':q.sec==='extra'?'Two more, for sharper takes':'This ad')}
+    const t=line('typing','<i></i><i></i><i></i>');
+    setTimeout(()=>{t.remove();
+      const because=q.law?'<div class="because"><b>Follow-up · '+q.law+'</b><span>'+q.why+'</span></div>':'';
+      let body='';
+      if(q.type==='open') body='<div class="open">Type your answer below</div>';
+      else body='<div class="chips">'+q.chips.map(c=>'<span class="chip" data-c>'+c+'</span>').join('')+'<span class="chip other" data-o>Other…</span>'+(q.type==='multi'?'<span class="chip done" data-ok>Done →</span>':'')+'</div>';
+      const d=bot('<div class="q">'+q.q+because+body+'</div>');
+      sel=[]; pending=d;
+      if(q.type==='open') askMode(true,q.ph||'Type your answer…'); else askMode(false);
+      d.querySelectorAll('[data-c]').forEach(c=>c.onclick=()=>{if(pending!==d)return;
+        if(q.type==='multi'){c.classList.toggle('on');sel=[...d.querySelectorAll('[data-c].on')].map(x=>x.textContent)} else answer(c.textContent)});
+      const o=d.querySelector('[data-o]'); if(o) o.onclick=()=>{if(pending!==d)return;o.classList.add('on');askMode(true,q.type==='multi'?'Add your own, then press Done or Send…':'Type your own answer…')};
+      const ok=d.querySelector('[data-ok]'); if(ok) ok.onclick=()=>{if(pending!==d)return;const parts=sel.slice();if(inp.value.trim())parts.push(inp.value.trim());if(parts.length){answer(parts.join(' + '));inp.value=''}};
+    },reduce?0:550);
+  }
+  function answer(txt){
+    const q=all()[i]; pending=null; answers[q.k]=txt; askMode(false);
+    line('a','').textContent=txt;
+    if(q.k==='brand'){const nm=txt.split(/[\s,.]/)[0]||'Your brand';KIT={name:nm};setKit(nm)}
+    drawBrief(q.k); i++;
+    if(i===opts.brandQs.length && !opts.brandDone && qs[0]===opts.brandQs[0]){ KIT.rows=opts.brandQs.map(b=>[b.label,answers[b.k]]); }
+    if(q.after){setTimeout(()=>{bot('<div class="q">'+q.after+'</div>');if(q.scan)scan();setTimeout(ask,350)},450)} else setTimeout(ask,300);
+  }
+  function scan(){
+    const s=line('scanning','<span class="spin"></span><span>Reading live sunscreen ads in India… <b>0</b> of 154</span>');
+    let n=0;const iv=setInterval(()=>{n+=11;if(n>=154){clearInterval(iv);s.classList.add('ok');s.querySelector('span:last-child').innerHTML='Read 154 live ads from 6 brands (Solrise, Kavach, Lumen Lab, Aqua Veil, Tvacha Labs, Sunday Skin). I\'ll show you what they all repeat.'}else s.querySelector('b').textContent=n},reduce?0:260);
+  }
+  function finish(){
+    chat.querySelector('.hc').textContent=Object.keys(answers).length+' answers · brief complete';
+    const d=document.createElement('div');d.className='donecard';
+    if(!extra && opts.extra){
+      d.innerHTML='<h4>That\'s enough to write well.</h4><p>Better briefs make better ads, though. Two more questions, about a minute, sharpen the endings and keep out anything off-brand.</p><div class="bb"><a class="btn acc" data-w>'+opts.go+'</a><a class="btn" data-x>Answer 2 more</a></div>';
+      d.querySelector('[data-x]').onclick=()=>{d.remove();extra=true;ask()};
+    } else d.innerHTML='<h4>Brief complete.</h4><p>'+(opts.doneNote||'Fastcut has everything it needs.')+'</p><div class="bb"><a class="btn acc" data-w>'+opts.go+'</a></div>';
+    d.querySelector('[data-w]').onclick=()=>show(opts.run);
+    chat.insertBefore(d,composer);scrollEnd();
+  }
+  function autofill(){const tick=()=>{if(pending){const q=all()[i];answer(q.demo||q.chips[0])} if(i<all().length)setTimeout(tick,650)};tick()}
+  function drawBrief(fresh){
+    const fields=all(), need=qs.length, done=qs.filter(q=>answers[q.k]).length;
+    const pct=Math.min(100,Math.round(done/need*100));
+    const label=pct<35?'Thin: takes would be generic.':pct<70?'Getting there.':pct<100?'Nearly enough to write well.':extra?'Sharp.':'Enough to write well.';
+    const row=q=>'<div class="row'+(fresh===q.k?' new':'')+'"><dt>'+q.label+'</dt><dd'+(answers[q.k]?'':' class="e"')+'>'+(answers[q.k]||'—')+(q.law&&answers[q.k]?'<span class="fu">follow-up</span>':'')+'</dd></div>';
+    const brandPart=KIT&&KIT.rows&&!fields.some(q=>q.sec==='brand')
+      ? KIT.rows.map(r=>'<div class="row"><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join('')
+      : fields.filter(q=>q.sec==='brand').map(row).join('');
+    brief.innerHTML='<h3>The brief</h3><p style="color:var(--mute);font-size:13px;margin:2px 0 6px">Fills in as you answer. Tap anything to edit.</p>'+
+      '<div class="briefsec">Brand kit · saved for next time</div><dl>'+brandPart+'</dl>'+
+      '<div class="briefsec">'+opts.adLabel+'</div><dl>'+fields.filter(q=>q.sec!=='brand').map(row).join('')+'</dl>'+
+      '<div class="meter"><div class="bar"><i style="width:'+pct+'%;background:'+(pct>=100?'var(--good)':'var(--warn)')+'"></i></div><p>'+label+'</p></div>';
+    if(opts.recap){const r=document.getElementById(opts.recap);r.innerHTML=fields.filter(q=>answers[q.k]).map(q=>'<div class="row"><dt>'+q.label+'</dt><dd>'+answers[q.k]+(q.law?'<span class="fu">follow-up · '+q.law+'</span>':'')+'</dd></div>').join('')}
+  }
+  return {init};
+}
+
+const BRAND_QS=[
+ {sec:'brand',k:'brand',label:'Brand',type:'open',q:"What's the brand, and what does it sell? A line or two, in your own words.",ph:'e.g. Dhoop, a sunscreen for everyday Indian summers…',demo:'Dhoop. Sunscreen for everyday Indian summers, mostly sold online.',after:'Sunscreen, got it. Three quick ones about the brand and then we get to the ad.'},
+ {sec:'brand',k:'market',label:'Market',type:'pick',q:'Where do you sell, and what language should the ads speak?',chips:['India · Hinglish','India · English','India · Hindi','India · a regional language']},
+ {sec:'brand',k:'size',label:'Size',type:'pick',q:'Where does the brand stand in its category today?',chips:['New: barely known','Challenger: known, not the leader','Leader'],demo:'Challenger: known, not the leader'},
+ {sec:'brand',k:'assets',label:'Recognised by',type:'multi',law:'Distinctive brand assets',why:'The fast mind recognises a brand by its cues before it reads the name. The takes will lean on these.',q:'Is there anything people already recognise the brand by?',chips:['A colour','The pack shape','A line or jingle','A character','Nothing yet'],demo:'The yellow tube + the line "bina dupatta"'}
+];
+const adsChat=Chat({chat:'adsChat',brief:'adsBrief',recap:'briefRecap',run:'ads-run',go:'Write my takes →',adLabel:'This ad',brandQs:BRAND_QS,
+ openNew:"Hi, I'm Fastcut. First time here, so I'll start with four questions about the brand and save them as your brand kit. Next time we go straight to the ad.",
+ openKit:"Using the Dhoop brand kit you saved. Straight to the ad.",
+ qs:[
+  {sec:'ad',k:'for',label:'For',type:'open',q:"Now the ad. What's it for? Tell me the way you'd tell a colleague.",ph:'e.g. a summer push for our 50ml tube…',demo:'A summer push for the 50ml yellow tube.',after:"While we talk, I'm reading what the most visible sunscreen brands in India are running, so your takes don't repeat them.",scan:1},
+  {sec:'ad',k:'who',label:'Who',type:'open',q:'Who should it win over? Describe one real person rather than a segment.',ph:'Age, life stage, what she does today…',demo:'A college girl, 19 or 20. Knows sunscreen matters, but never actually puts it on.',after:"So she's a non-user. The job is to start a habit, not to win her from a rival."},
+  {sec:'ad',k:'moment',label:'Moment',type:'pick',law:'Moment of need',why:'Ads tied to a real moment come back to mind when that moment comes round. "Summer" is too vague to trigger anything.',q:'When does she actually feel the sun? The first three are barely used by rival ads.',chips:['The 2pm commute','Two-wheeler rides','College sports','Outdoor weddings']},
+  {sec:'ad',k:'barrier',label:'Her excuse',type:'open',law:'Find the barrier',why:'You said she skips it. Her own excuse is the real brief.',q:'What does she tell herself when she skips it? Her words, if you know them.',ph:'Her excuse, in her words…',demo:'"I\'m not going to the beach, I\'m just going to college."',after:"That's the brief, really: make sunscreen feel like an everyday thing, not a beach thing."},
+  {sec:'ad',k:'job',label:'Job',type:'pick',q:'What should this ad mostly do?',chips:['Make Dhoop famous','Get her considering','Sell now']},
+  {sec:'ad',k:'where',label:'Where',type:'multi',q:'Where will it run? Pick all that apply; each take comes in the right length for each.',chips:['Instagram Reels · 15–30s','YouTube Shorts · 15s','YouTube bumper · 6s','YouTube · 30s','Facebook feed','TV / OTT · 30s'],demo:'Instagram Reels · 15–30s + YouTube Shorts · 15s'},
+  {sec:'ad',k:'sound',label:'Sound',type:'pick',law:'Picture superiority',why:'Most Reels and Shorts play on mute, and people remember pictures better than words anyway.',q:'Should it work with the sound off?',chips:['Yes, sound-off first',"No, it's music-led",'Both']},
+  {sec:'ad',k:'claims',label:'True claims',type:'open',q:"What's true about the product that you can prove? Numbers, ingredients, price, an offer. I'll use only these.",ph:'e.g. SPF 50, ₹199…',demo:'SPF 50, ₹199, sweat-proof for 4 hours.',after:"Good. I won't add anything you didn't give me."},
+  {sec:'ad',k:'lead',label:'Leads with',type:'pick',law:'One ad, one message',why:"That's three claims. In 20 seconds, a second idea mostly costs you the first.",q:'Which one should lead?',chips:['Sweat-proof for 4 hours','₹199','SPF 50','Pick per take']}
+ ],
+ extra:[
+  {sec:'extra',k:'end',label:'Ends on',type:'pick',law:'Peak-end rule',why:'People remember the high point and the ending most.',q:'What should she feel in the very last second?',chips:['Amused','Proud','Relieved','Like she belongs']},
+  {sec:'extra',k:'never',label:'Never',type:'open',q:'Anything Dhoop must never say or show?',ph:'Words, claims, visuals to keep out…',demo:'No fairness talk. No before/after shots.'}
+ ]});
+
+const msgChat=Chat({chat:'msgChat',brief:'msgBrief',run:'msg-run',go:'Write the messages →',adLabel:'These messages',brandQs:BRAND_QS,doneNote:'That covers what messages need.',
+ openNew:"Hi, I'm Fastcut. First time here, so four questions about the brand first. I'll save them as your brand kit.",
+ openKit:"Using the Dhoop brand kit you saved. Just the message this time.",
+ qs:[
+  {sec:'msg',k:'ch',label:'Channels',type:'multi',q:'Which channels? Pick all that apply.',chips:['WhatsApp','Email','Push','SMS'],demo:'WhatsApp + Email + Push'},
+  {sec:'msg',k:'mo',label:'Moment',type:'open',q:"What's the moment? Who gets this, and when?",ph:'Who, and what just happened…',demo:'People who bought the 50ml tube about 30 days ago. They\'re probably running low.',after:'A refill moment. That usually works best as her own progress, not as a sale.'},
+  {sec:'msg',k:'goal',label:'Goal',type:'pick',q:'What should it get them to do?',chips:['Buy again','Try something new','Use an offer','Come back after a while']},
+  {sec:'msg',k:'fr',label:'Frequency',type:'pick',law:'Fewer, better nudges',why:'Every extra push a week raises uninstalls, so Fastcut writes fewer, better ones.',q:'How often do they already hear from Dhoop?',chips:['3 or more a week','About 1 a week','Rarely']},
+  {sec:'msg',k:'cl',label:'True claims',type:'open',q:"Anything true to include? An offer, a number. Leave it out and I won't invent one.",ph:'e.g. 10% off this week…',demo:'10% off the refill this week.'},
+  {sec:'msg',k:'tone',label:'Tone',type:'pick',q:'How should it sound?',chips:['Like a friend','Playful','Straight to the point']},
+  {sec:'msg',k:'voice',label:'In their words',type:'open',law:'Use their words',why:'Messages that echo what customers already say feel personal, not broadcast.',q:'Anything customers have told you lately? A complaint, a question, a compliment.',ph:'Their words, roughly…',demo:'"It doesn\'t feel sticky even on the bus." We hear that a lot.'}
+ ]});
+
+/* ---------------- run screens ---------------- */
+RUNS['ads-run']={kick:'Your brief is in',title:'Writing your takes.',sub:'This is the part ChatGPT skips: reading the category before writing a word.',go:'See your 10 takes →',next:'ads-results',steps:[
+ ['Reading your brief','13 answers · challenger · fame · Reels + Shorts','',700],
+ ['Finding the most visible sunscreen brands in India','Solrise, Kavach, Lumen Lab, Aqua Veil, Tvacha Labs, Sunday Skin','6 brands',900],
+ ['Reading their live ads','Meta Ad Library and YouTube · longest-running count double','154 ads',1500],
+ ['Marking what everyone repeats','6 clichés found, all cut from your takes','6 cut',800],
+ ['Picking the behavioural principles for this brief','Distinctiveness, brand assets, framing, picture superiority, peak-end…','7 picked',900],
+ ['Checking research on short video','Early branding, feeling over claims, one idea per 20s','3 findings',800],
+ ['Writing 10 takes, second by second','5 brand builders, 5 sellers','175 seconds',1500],
+ ['Checking each take against the rules','Brand by 2s · works on mute · no cliché slipped back in','10 / 10',900]]};
+RUNS['rewrite']=Object.assign({},RUNS['ads-run'],{kick:'From your test',title:'Rewriting "Summer Ready" with the three fixes.',sub:'Same brief, same category scan, three fixes applied.',steps:[
+ ['Loading the tested ad and its report','Dhoop · "Summer Ready" · 30s','',700],
+ ['Fix 1: yellow tube in the first two seconds','','',800],['Fix 2: the beach becomes the 2pm commute','','',800],['Fix 3: one claim, the laugh carries it','','',800],
+ ['Writing 10 takes, second by second','Kept: the laugh, "summer-ready" as the one message','10 takes',1400]]});
+RUNS['msg-run']={kick:'Your brief is in',title:'Writing your messages.',sub:'Each channel has its own rules.',go:'See the messages →',next:'msg-results',steps:[
+ ['Reading your brief','Refill · 30 days · 10% off','',600],['Picking the frame','A gain, shown as her own progress','',800],['Writing to each channel\'s rules','WhatsApp, email, push','3 messages',1200],['Checking frequency','They already get 3 a week: one push only','',700]]};
+RUNS['test-run']={kick:'Testing',title:'Watching "Summer Ready" the way a busy viewer would.',sub:'One frame per second, plus the transcript.',go:'See the report →',next:'test-report',steps:[
+ ['Pulling the transcript and one frame per second','YouTube · 30s','30 frames',1000],
+ ['Finding every brand cue','Pack, logo, name, colour, sound','first at 0:22',900],
+ ['Mapping the feeling, second by second','','',900],
+ ['Testing the rival alongside','Solrise · "Zero white cast" Reel','scored 7.1',900],
+ ['Checking 15 laws, weighted for a fame ad','','15 laws',1000],
+ ['12 simulated viewers watch it once, cold','A pre-screen, not a forecast','12 viewers',1200]]};
+let runTimer=[];
+function startRun(id){
+  runTimer.forEach(clearTimeout);runTimer=[];
+  const r=RUNS[id];
+  document.getElementById('runKick').textContent=r.kick;document.getElementById('runTitle').textContent=r.title;document.getElementById('runSub').textContent=r.sub;
+  const ul=document.getElementById('runSteps');ul.innerHTML=r.steps.map(s=>'<li><span class="ic"></span><span><b>'+s[0]+'</b><small>'+s[1]+'</small></span><span class="ct"></span></li>').join('');
+  const lis=[...ul.children],bar=document.getElementById('runBar'),go=document.getElementById('runGo');
+  go.style.visibility='hidden';go.textContent=r.go||'Continue →';go.onclick=()=>{runTimer.forEach(clearTimeout);show(r.next||'ads-results')};
+  let t=0; const total=r.steps.reduce((a,s)=>a+s[3],0);
+  r.steps.forEach((s,k)=>{
+    runTimer.push(setTimeout(()=>{lis[k].classList.add('doing')},reduce?0:t));
+    t+=s[3];
+    runTimer.push(setTimeout(()=>{lis[k].classList.remove('doing');lis[k].classList.add('done');lis[k].querySelector('.ct').textContent=s[2];bar.style.width=Math.round(t/total*100)+'%'},reduce?0:t));
+  });
+  runTimer.push(setTimeout(()=>{go.style.visibility='visible'},reduce?0:t+200));
+  runTimer.push(setTimeout(()=>{if(current===id)show(r.next||'ads-results')},reduce?600:t+1400));
+}
+
+/* ---------------- results: flip cards ---------------- */
+let filt='all';
+function renderShelves(){
+  const box=document.getElementById('shelves');
+  const shelf=(f,h,s)=>{const list=TAKES.filter(t=>t.f===f);if(filt!=='all'&&filt!==f)return '';
+    return '<div class="shelf"><h4>'+h+'<span>'+s+'</span></h4><div class="row-scroll">'+list.map((t,k)=>
+    '<div class="tk" style="animation-delay:'+(k*.07)+'s"><div class="flip" data-flip><div class="fi">'+
+    '<div class="poster '+t.p+'"><span class="slate"></span><div class="k">Take '+t.id+'</div><div class="t">'+t.t+'</div><div class="c">Dhoop · '+t.len+'s</div><span class="shape" style="width:'+(80+k*18)+'px;height:'+(80+k*18)+'px;right:-30px;top:'+(30+k*8)+'%"></span></div>'+
+    '<div class="back"><span class="lbl">Take '+t.id+' · '+t.len+'s</span><p>'+t.log+'</p><span class="pr">'+t.pr+'</span><span style="color:#ffc79f">'+t.un+'</span><a class="btn acc" data-open="'+t.id+'">Read it second by second →</a></div>'+
+    '</div></div><div class="under"><b>'+t.n+'</b><span>'+t.pr+' · '+t.feel+'</span></div></div>').join('')+'</div></div>'};
+  box.innerHTML='<div class="shelfnote"><span class="ar">↓</span><span>Each poster is a full ad. <b>Tap one to flip it</b> for the idea and the principle behind it, then <b>"Read it second by second"</b> for the whole script, shot by shot, with sound and on-screen text.</span></div>'+shelf('b','Brand builders','showmanship-led, for fame')+shelf('s','Sellers','salesmanship-led, for action');
+  box.querySelectorAll('[data-flip]').forEach(f=>f.onclick=e=>{const o=e.target.closest('[data-open]');if(o){e.stopPropagation();curTake=o.dataset.open;show('take',curTake);return}f.classList.toggle('on')});
+}
+document.getElementById('filters').onclick=e=>{const c=e.target.closest('[data-f]');if(!c)return;filt=c.dataset.f;document.querySelectorAll('#filters .chip').forEach(x=>x.classList.toggle('on',x===c));renderShelves()};
+
+/* ---------------- take viewer ---------------- */
+let vSec=0;
+function renderTake(id){
+  curTake=id; const t=TAKES.find(x=>x.id===id)||TAKES[0], s=SCRIPTS[id]; vSec=0;
+  document.getElementById('vK').textContent='TAKE '+t.id+' · '+(t.f==='b'?'BRAND BUILDER':'SELLER');
+  document.getElementById('vTitle').textContent=t.n;
+  document.getElementById('vMeta').innerHTML=['Reels',t.len+'s',t.f==='b'?'Brand-building':'Selling','Hinglish','Sound-off first',t.feel].map(m=>'<span>'+m+'</span>').join('');
+  document.getElementById('vLog').textContent=t.log;
+  document.getElementById('vDiff').innerHTML='<b>Unlike the category:</b> '+t.un;
+  const idx=TAKES.indexOf(t);
+  document.getElementById('vPrev').onclick=()=>show('take',TAKES[(idx+9)%10].id);
+  document.getElementById('vNext').onclick=()=>show('take',TAKES[(idx+1)%10].id);
+  const body=document.getElementById('vBody');
+  if(!s){ body.innerHTML='<div class="nomock">In this mockup only takes 01 and 07 have their full second-by-second scripts. <a data-go="take" style="text-decoration:underline;color:#fff" onclick="event.stopPropagation();show(\'take\',\'01\')">Open take 01</a> or <a style="text-decoration:underline;color:#fff" onclick="show(\'take\',\'07\')">take 07</a>.</div>';
+    document.getElementById('frPic').textContent=t.n;document.getElementById('frSup').style.display='none';document.getElementById('frSnd').textContent='';document.getElementById('frB').style.visibility='hidden';
+    const fr=document.getElementById('fr');fr.style.background='#222';fr.style.color='#fff';document.getElementById('vTT').textContent='—';return }
+  const L=s.rows.length;
+  body.innerHTML='<div class="scrub"><svg viewBox="0 0 400 56" preserveAspectRatio="none"><path d="'+s.feel+'" fill="none" stroke="#ff6a2b" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>'+
+    '<div class="ticks2">'+s.rows.map((r,k)=>'<a data-sec="'+k+'" class="'+(r[3]?'br':'')+'"><span>'+k+'</span></a>').join('')+'</div></div>'+
+    '<div class="legend2"><span>— feeling</span><span><i></i>brand on screen</span><span>click any second</span></div>'+
+    '<div class="lbl" style="color:#888;margin-bottom:8px">Built with</div><div class="beats">'+s.beats.map(b=>'<div class="beatcard" data-sec="'+b[0]+'"><span class="bt">'+b[0]+'–'+b[1]+'s</span><div><b>'+b[2]+'</b><span>'+b[3]+'</span></div></div>').join('')+'</div>'+
+    '<div class="lbl" style="color:#888;margin:22px 0 8px">The script, second by second</div><div class="sslist" id="ssl"><div class="ss h"><span>Sec</span><span>Picture</span><span>Sound / voice</span><span>On screen</span></div>'+
+    s.rows.map((r,k)=>'<div class="ss" data-sec="'+k+'"><span class="s">'+k+'s</span><span>'+(r[3]?'<i class="bdot"></i>':'')+r[0]+'</span><span>'+(r[1]||'—')+'</span><span>'+(r[2]||'—')+'</span></div>').join('')+'</div>';
+  body.querySelectorAll('[data-sec]').forEach(el=>el.onclick=()=>{stopPlay();setSec(+el.dataset.sec)});
+  document.getElementById('frB').style.visibility='';
+  setSec(0);
+}
+function setSec(k){
+  const s=SCRIPTS[curTake]; if(!s)return; vSec=k; const r=s.rows[k]; const b=s.beats.find(b=>k>=b[0]&&k<=b[1]);
+  const fr=document.getElementById('fr'); fr.style.background=b[4]; fr.style.color=b[5];
+  document.getElementById('frT').textContent='00:'+String(k).padStart(2,'0');
+  document.getElementById('frB').style.opacity=r[3]?1:0;
+  const pic=document.getElementById('frPic'); pic.textContent=r[0]; pic.classList.remove('anim'); void pic.offsetWidth; pic.classList.add('anim');
+  const sup=document.getElementById('frSup'); sup.textContent=r[2]; sup.style.display=r[2]?'':'none';
+  document.getElementById('frSnd').textContent=r[1]?'♪ '+r[1]:'';
+  document.getElementById('vTT').textContent=k+'s / '+s.rows.length+'s';
+  document.querySelectorAll('.ticks2 a').forEach((a,j)=>{a.classList.toggle('cur',j===k);a.classList.toggle('past',j<k)});
+  document.querySelectorAll('.beatcard').forEach(c=>{const bb=s.beats.find(x=>x[0]==c.dataset.sec);c.classList.toggle('on',bb===b)});
+  const list=document.getElementById('ssl'); document.querySelectorAll('.ss[data-sec]').forEach(row=>{const on=+row.dataset.sec===k;row.classList.toggle('on',on);if(on&&list){const top=row.offsetTop-list.offsetTop-80;list.scrollTo({top:Math.max(0,top),behavior:'smooth'})}});
+}
+function stopPlay(){clearInterval(playT);playT=null;const p=document.getElementById('vPlay');if(p)p.textContent='▶'}
+document.getElementById('vPlay').onclick=()=>{const s=SCRIPTS[curTake];if(!s)return;if(playT){stopPlay();return}
+  if(vSec>=s.rows.length-1)setSec(0); document.getElementById('vPlay').textContent='❚❚';
+  playT=setInterval(()=>{if(vSec>=s.rows.length-1){stopPlay();return}setSec(vSec+1)},1000)};
+document.addEventListener('keydown',e=>{if(current!=='take'||!SCRIPTS[curTake])return;const L=SCRIPTS[curTake].rows.length;
+  if(e.key==='ArrowRight'){stopPlay();setSec(Math.min(L-1,vSec+1))} if(e.key==='ArrowLeft'){stopPlay();setSec(Math.max(0,vSec-1))} if(e.key===' '){e.preventDefault();document.getElementById('vPlay').click()}});
+document.getElementById('vCopy').onclick=()=>{const b=document.getElementById('vCopy');b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy script',1400)};
+
+/* ---------------- export modal ---------------- */
+function openExport(){
+  stopPlay();
+  const s=SCRIPTS['01'], beat=k=>s.beats.find(b=>k>=b[0]&&k<=b[1])[2];
+  document.getElementById('exRows').innerHTML=s.rows.slice(0,8).map((r,k)=>'<tr><td>01</td><td>'+k+'–'+(k+1)+'s</td><td>'+r[0]+'</td><td>'+(r[1]||'')+'</td><td>'+(r[2]||'')+'</td><td>'+(r[3]?'Yes':'No')+'</td><td>'+beat(k)+'</td></tr>').join('')+'<tr><td colspan="7" style="color:var(--mute);font-family:Geist">… 167 more rows</td></tr>';
+  document.getElementById('exModal').classList.add('on');
+}
+document.getElementById('exClose').onclick=()=>document.getElementById('exModal').classList.remove('on');
+document.getElementById('exModal').onclick=e=>{if(e.target.id==='exModal')e.target.classList.remove('on')};
+
+/* ---------------- test input modes ---------------- */
+function pickMode(m){document.querySelectorAll('#tseg span').forEach(s=>s.classList.toggle('on',s.dataset.m===m));
+  document.getElementById('tm-yt').style.display=m==='yt'?'':'none';document.getElementById('tm-sc').style.display=m==='sc'?'block':'none';document.getElementById('tm-tk').style.display=m==='tk'?'':'none'}
+document.getElementById('test').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;c.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))});
+document.getElementById('tseg').onclick=e=>{const s=e.target.closest('[data-m]');if(s)pickMode(s.dataset.m)};
+
+/* ---------------- boot ---------------- */
+function fromHash(){const h=location.hash.slice(1)||'home';if(h.startsWith('take-')){show('take',h.slice(5))}else show(h)}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==current&&h!=='take-'+curTake)fromHash()});
+fromHash();
+</script>
+</body>
+</html>

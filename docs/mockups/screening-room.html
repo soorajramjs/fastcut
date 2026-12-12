@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takes · layout draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Archivo:wdth,wght@62..125,500..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111316; --panel:#181b20; --panel2:#1f232a; --line:#2a2f37; --ink:#eef0f2; --mute:#8b929c; --soft:#b9bec6;
+  --accent:#ff8a3d; --good:#3ecf8e; --warn:#f2c94c; --bad:#ff5f56;
+}
+[data-theme="light"]{
+  --bg:#f6f5f2; --panel:#ffffff; --panel2:#efede8; --line:#e2dfd8; --ink:#16181b; --mute:#6c7078; --soft:#3f444b;
+  --accent:#e2671b; --good:#1f9d63; --warn:#b98a00; --bad:#d8433a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Geist',sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'Geist Mono',monospace}
+a{color:inherit;text-decoration:none}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1200px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:28px}
+.brandmark{display:flex;align-items:center;gap:9px;font:700 19px 'Geist';letter-spacing:-.02em}
+.dots{display:flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#ff8a3d}.dots i:nth-child(2){background:#3ecf8e}.dots i:nth-child(3){background:#5aa9ff}
+.nav{display:flex;gap:22px;font:500 14px 'Geist';color:var(--mute)}
+.nav .on{color:var(--ink)}
+.sp{flex:1}
+.brandpill{display:flex;align-items:center;gap:8px;font:500 13px 'Geist';background:var(--panel2);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+.sw{width:12px;height:12px;border-radius:3px;background:#f5c518}
+.toggle{font:500 12px 'Geist Mono';color:var(--mute);border:1px solid var(--line);padding:6px 9px;border-radius:8px;cursor:pointer;background:none}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.sec-label{font:500 12px 'Geist Mono';color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:44px 0 14px;display:flex;gap:10px;align-items:center}
+.sec-label:after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* ===== 1. INTAKE ===== */
+.intake{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.q{max-width:86%}
+.q .who{font:500 11px 'Geist Mono';color:var(--mute);margin-bottom:4px;letter-spacing:.04em}
+.q p{font:400 15px/1.5 'Geist'}
+.a{align-self:flex-end;max-width:80%;background:var(--panel2);border:1px solid var(--line);border-radius:12px 12px 2px 12px;padding:10px 14px;font:400 15px 'Geist'}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:500 13px 'Geist';border:1px solid var(--line);padding:7px 12px;border-radius:999px;color:var(--soft);background:transparent}
+.chip.on{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.chip small{color:var(--mute);margin-left:6px;font-weight:400}
+.composer{margin-top:4px;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--mute)}
+.composer span{flex:1}
+.composer b{font:600 13px 'Geist';background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:8px}
+.skip{font:500 12px 'Geist';color:var(--mute);margin-left:4px}
+
+.brief{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;position:sticky;top:76px;align-self:start}
+.brief h3{font:600 17px 'Geist';letter-spacing:-.01em}
+.brief .sub{color:var(--mute);font-size:13px;margin:2px 0 16px}
+.row{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.row dt{color:var(--mute);font:500 12px 'Geist Mono';padding-top:2px}
+.row dd.empty{color:var(--mute);font-style:italic}
+.row .tag{display:inline-block;font:500 11px 'Geist Mono';border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:0 4px 4px 0}
+.meter{margin-top:16px}
+.meter .bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--accent),var(--good))}
+.meter p{font-size:13px;color:var(--soft);margin-top:8px}
+.cta{display:block;text-align:center;margin-top:16px;background:var(--ink);color:var(--bg);font:600 14px 'Geist';padding:11px;border-radius:10px}
+
+/* ===== 2. CATALOGUE ===== */
+.head2{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.head2 h2{font:600 30px/1.1 'Geist';letter-spacing:-.025em}
+.head2 p{color:var(--mute);margin-top:6px}
+.left-out{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px;font-size:13px;color:var(--mute)}
+.left-out s{color:var(--mute);text-decoration-color:var(--bad);text-decoration-thickness:1.5px;border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+.shelf h4{font:600 15px 'Geist';margin:26px 0 12px;display:flex;gap:10px;align-items:baseline}
+.shelf h4 span{font:400 13px 'Geist';color:var(--mute)}
+.posters{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.poster{aspect-ratio:2/3;border-radius:8px;position:relative;overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 0 0 1px #ffffff12 inset}
+.poster .k{font:500 9.5px 'Geist Mono';letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.poster .t{font-family:'Archivo';font-weight:800;line-height:.92;letter-spacing:-.01em}
+.poster .c{font:500 9.5px 'Geist Mono';opacity:.85}
+.p1{background:#f5c518;color:#1a1505}.p1 .t{font-size:27px;font-stretch:70%}
+.p2{background:#13315c;color:#f4f1ea}.p2 .t{font-size:21px;font-stretch:110%}
+.p3{background:#e9e2d6;color:#1c1c1c}.p3 .t{font-size:30px;font-stretch:62%;font-weight:900}
+.p4{background:#c9412b;color:#fff4ea}.p4 .t{font-size:23px;font-stretch:85%}
+.p5{background:#1d1f22;color:#f5c518}.p5 .t{font-size:25px;font-stretch:75%}
+.p6{background:#2f6b4f;color:#eef6ef}.p6 .t{font-size:22px;font-stretch:100%}
+.poster .sun{position:absolute;right:-26px;top:38%;width:96px;height:96px;border-radius:50%;background:currentColor;opacity:.12}
+.under{margin-top:8px}
+.under b{font:600 13px 'Geist';display:block;line-height:1.3}
+.under .rate{display:flex;align-items:center;gap:6px;margin-top:4px;font:500 11px 'Geist Mono';color:var(--mute)}
+.pips{display:flex;gap:3px}.pips i{width:7px;height:7px;border-radius:50%;background:var(--line)}.pips i.f{background:var(--good)}
+
+/* ===== 3. AD PAGE ===== */
+.adpage{display:grid;grid-template-columns:240px 1fr;gap:36px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+.adpage .poster{width:100%}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.btn{font:600 13px 'Geist';text-align:center;padding:10px;border-radius:9px;border:1px solid var(--line)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.title{font:700 40px/1.05 'Geist';letter-spacing:-.03em}
+.metaL{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font:500 13px 'Geist Mono';margin:10px 0 14px}
+.logline{font:400 18px/1.5 'Geist';color:var(--soft);max-width:680px}
+.score{display:flex;gap:22px;align-items:center;margin:20px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.score .big{font:700 34px 'Geist';letter-spacing:-.02em}
+.score .big small{font:500 14px 'Geist';color:var(--mute)}
+.score .lbl{font:500 11px 'Geist Mono';color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.laws{display:flex;gap:6px;flex-wrap:wrap}
+.law{font:500 12px 'Geist';padding:4px 9px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.law.ok:before{content:"●";color:var(--good);margin-right:6px;font-size:9px;vertical-align:1px}
+.law.w:before{content:"●";color:var(--warn);margin-right:6px;font-size:9px;vertical-align:1px}
+.cast{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.cast div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:180px;flex:1}
+.cast b{display:block;font:600 14px 'Geist'}
+.cast span{font-size:13px;color:var(--mute)}
+.h5{font:500 11px 'Geist Mono';color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.feel{height:64px;margin-bottom:4px}
+.scenes{border-top:1px solid var(--line)}
+.scene{display:grid;grid-template-columns:70px 1fr 1fr 150px;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.scene .tc{font:500 13px 'Geist Mono';color:var(--accent)}
+.scene .lab{font:500 10.5px 'Geist Mono';color:var(--mute);display:block;margin-bottom:2px;letter-spacing:.05em}
+.scene .why{font-size:12.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px}
+.scene .why b{color:var(--soft);font-weight:600;display:block}
+.hl{background:color-mix(in srgb,#f5c518 28%,transparent);padding:0 3px;border-radius:3px}
+
+.note{color:var(--mute);font-size:13px;margin:14px 0 60px}
+@media (max-width:900px){
+  .intake{grid-template-columns:1fr}.brief{position:static}
+  .posters{grid-template-columns:repeat(3,1fr)}
+  .adpage{grid-template-columns:1fr}.adpage>div:first-child{max-width:220px}
+  .scene{grid-template-columns:56px 1fr}.scene .why,.scene>div:nth-child(3){grid-column:2}
+  .nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brandmark"><div class="dots"><i></i><i></i><i></i></div>Takes</div>
+  <div class="nav"><a class="on">Write ads</a><a>Write messages</a><a>Test an ad</a><a>Library</a></div>
+  <div class="sp"></div>
+  <div class="brandpill"><span class="sw"></span>Dhoop Sunscreen</div>
+  <button class="toggle" onclick="const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'">◐ theme</button>
+</div></div>
+
+<div class="wrap">
+
+<!-- ========== 1. INTAKE ========== -->
+<div class="sec-label">1 · The brief, as a short conversation</div>
+<div class="intake">
+  <div class="chat">
+    <div class="q"><div class="who">TAKES</div><p>What's this ad for? One line is enough.</p></div>
+    <div class="a">The 50ml yellow tube, summer push</div>
+
+    <div class="q"><div class="who">TAKES</div><p>Who should it win over, and when do they actually need sunscreen? Here are moments people in this category rarely use:</p>
+      <div class="chips"><span class="chip on">The 2pm commute</span><span class="chip">Before a college fest</span><span class="chip">After a beach trip, too late</span><span class="chip">Something else…</span></div>
+    </div>
+    <div class="a">College girls who skip sunscreen. The 2pm commute.</div>
+
+    <div class="q"><div class="who">TAKES</div><p>What should the ad mostly do?</p>
+      <div class="chips"><span class="chip on">Make Dhoop famous<small>brand</small></span><span class="chip">Get them considering<small>both</small></span><span class="chip">Sell now<small>offer</small></span></div>
+    </div>
+
+    <div class="q"><div class="who">TAKES</div><p>Where will it run?</p>
+      <div class="chips"><span class="chip on">Reels · 20s</span><span class="chip">Shorts · 15s</span><span class="chip">YouTube · 30s</span><span class="chip">TV · 30s</span></div>
+    </div>
+
+    <div class="q"><div class="who">TAKES</div><p>Anything true we can say? A number, an ingredient, an offer. I'll only use what you give me. <span class="skip">Skip</span></p></div>
+    <div class="composer"><span>No white cast, SPF 50, ₹199, sweat-proof for 4 hours…</span><b>Send</b></div>
+  </div>
+
+  <div class="brief">
+    <h3>The brief</h3>
+    <div class="sub">Fills in as you answer. Edit anything.</div>
+    <dl>
+      <div class="row"><dt>BRAND</dt><dd>Dhoop · sunscreen · mid-price · challenger<br><span class="tag">yellow tube</span><span class="tag">sun mark</span><span class="tag">"bina dupatta" line</span></dd></div>
+      <div class="row"><dt>FOR</dt><dd>The 50ml yellow tube, summer push</dd></div>
+      <div class="row"><dt>WHO · WHEN</dt><dd>College girls who skip sunscreen · the 2pm commute</dd></div>
+      <div class="row"><dt>JOB</dt><dd>Make the brand famous → showmanship-led</dd></div>
+      <div class="row"><dt>FORMAT</dt><dd>Reels · 20s · sound-off friendly · Hinglish</dd></div>
+      <div class="row"><dt>TRUE CLAIMS</dt><dd class="empty">Waiting: optional</dd></div>
+      <div class="row"><dt>AVOID</dt><dd class="empty">Optional: rivals' ads, words you never use</dd></div>
+    </dl>
+    <div class="meter"><div class="bar"><i></i></div><p>Enough to write well. Adding true claims makes the sell-now takes sharper.</p></div>
+    <a class="cta">Write 10 takes</a>
+  </div>
+</div>
+<p class="note">Brand details (name, category, price tier, size, assets, language) are asked once, the first time, then shown in the brief. Each new ad asks 4–6 questions with tap-to-answer suggestions; most take under a minute.</p>
+
+<!-- ========== 2. CATALOGUE ========== -->
+<div class="sec-label">2 · The takes</div>
+<div class="head2">
+  <div><h2>10 takes on the 2pm commute</h2><p>Dhoop · Reels · 20s · written 2 minutes ago</p></div>
+  <div class="chips" style="margin:0"><span class="chip on">All 10</span><span class="chip">Brand builders</span><span class="chip">Sellers</span><span class="chip">Best scored</span></div>
+</div>
+<div class="left-out">Left out, because every sunscreen ad says it: <s>"no white cast"</s><s>girl applying on a beach</s><s>"SPF 50 PA++++" super</s><s>"dermatologist tested"</s><s>"lightweight, non-greasy"</s></div>
+
+<div class="shelf">
+  <h4>Brand builders <span>showmanship-led</span></h4>
+  <div class="posters">
+    <div><div class="poster p1"><div class="k">Take 01</div><div class="t">THE DUPATTA BANDIT</div><div class="c">Dhoop · 20s</div><div class="sun"></div></div><div class="under"><b>The Dupatta Bandit</b><div class="rate"><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>Distinctiveness</div></div></div>
+    <div><div class="poster p2"><div class="k">Take 02</div><div class="t">Bus Stop Mirror</div><div class="c">Dhoop · 20s</div></div><div class="under"><b>Bus Stop Mirror</b><div class="rate"><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>Peak-end</div></div></div>
+    <div><div class="poster p3"><div class="k">Take 03</div><div class="t">SHADE IS A FRIEND</div><div class="c">Dhoop · 20s</div></div><div class="under"><b>Shade Is a Friend</b><div class="rate"><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>Mirroring</div></div></div>
+    <div><div class="poster p6"><div class="k">Take 04</div><div class="t">Nani's Umbrella</div><div class="c">Dhoop · 20s</div></div><div class="under"><b>Nani's Umbrella</b><div class="rate"><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>Fluent innovation</div></div></div>
+    <div><div class="poster p5"><div class="k">Take 05</div><div class="t">THE YELLOW HANDOFF</div><div class="c">Dhoop · 20s</div></div><div class="under"><b>The Yellow Handoff</b><div class="rate"><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>Social proof</div></div></div>
+    <div><div class="poster p4"><div class="k">Take 06</div><div class="t">Sunburnt Selfie</div><div class="c">Dhoop · 20s</div></div><div class="under"><b>Sunburnt Selfie</b><div class="rate"><div class="pips"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>Loss aversion</div></div></div>
+  </div>
+</div>
+
+<!-- ========== 3. AD PAGE ========== -->
+<div class="sec-label">3 · One take, opened</div>
+<div class="adpage">
+  <div>
+    <div class="poster p1" style="aspect-ratio:2/3"><div class="k">Take 01</div><div class="t" style="font-size:44px">THE DUPATTA BANDIT</div><div class="c">Dhoop · Reels · 20s</div><div class="sun" style="width:160px;height:160px;right:-50px"></div></div>
+    <div class="actions"><a class="btn pri">Copy script</a><a class="btn">Export (PDF · CSV)</a><a class="btn">Test this take</a><a class="btn">3 more like this</a></div>
+  </div>
+  <div>
+    <div class="title">The Dupatta Bandit</div>
+    <div class="metaL"><span>Reels</span><span>20s</span><span>Showmanship</span><span>Hinglish</span><span>Amused → warm → proud</span></div>
+    <p class="logline">A daughter swaps her mother's dupatta-as-sunscreen for the yellow tube, and the dupatta goes back to being what it always was: style.</p>
+
+    <div class="score">
+      <div><div class="lbl">Brain score</div><div class="big">8.4<small> / 10</small></div></div>
+      <div class="laws"><span class="law ok">Works on a glance</span><span class="law ok">Shows, doesn't tell</span><span class="law ok">Brand by 2s</span><span class="law ok">Feeling moves</span><span class="law ok">Unlike the category</span><span class="law w">Two ideas at 9–15s</span></div>
+    </div>
+
+    <div class="h5">Built with</div>
+    <div class="cast">
+      <div><b>Distinctiveness</b><span>A familiar Indian image made odd: the dupatta as sunscreen.</span></div>
+      <div><b>Reframing</b><span>It doesn't argue SPF; it changes what the dupatta means.</span></div>
+      <div><b>Peak-end</b><span>Ends on the brand and a laugh, with a sung line, not a claim.</span></div>
+    </div>
+
+    <div class="h5">Feeling, second by second</div>
+    <svg class="feel" viewBox="0 0 600 64" preserveAspectRatio="none" width="100%">
+      <line x1="0" y1="63" x2="600" y2="63" stroke="var(--line)"/>
+      <path d="M0 46 C60 42 90 26 150 28 S240 40 300 34 S390 6 450 8 S560 20 600 16" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+      <circle cx="450" cy="8" r="5" fill="var(--accent)"/>
+      <rect x="0" y="0" width="30" height="64" fill="#f5c518" opacity=".18"/><rect x="200" y="0" width="20" height="64" fill="#f5c518" opacity=".18"/><rect x="540" y="0" width="60" height="64" fill="#f5c518" opacity=".18"/>
+    </svg>
+    <div class="metaL" style="margin:0 0 18px;font-size:11px"><span>■ brand on screen</span><span>● peak at 15s</span></div>
+
+    <div class="h5">Script</div>
+    <div class="scenes">
+      <div class="scene"><div class="tc">0–3s</div><div><span class="lab">PICTURE</span>Bus stop, 2pm glare. A girl wrapped in her mother's dupatta like a bandit. A <span class="hl">yellow Dhoop cap</span> pokes out of her tote.</div><div><span class="lab">SOUND</span>Street noise. Mother, off-screen: "Cover properly!"</div><div class="why"><b>Brand early</b>The yellow cap is in frame before anyone speaks.</div></div>
+      <div class="scene"><div class="tc">3–9s</div><div><span class="lab">PICTURE</span>She unwinds it, squeezes the <span class="hl">yellow tube</span>, rubs it in.</div><div><span class="lab">SOUND</span>"Maa. It's not 1998."</div><div class="why"><b>Show, don't tell</b>The finish is seen, never claimed.</div></div>
+      <div class="scene"><div class="tc">9–15s</div><div><span class="lab">PICTURE</span>Mother tries a dot, checks herself in the bus window, laughs. The dupatta goes round her neck as a scarf.</div><div><span class="lab">SOUND</span>A light tabla loop comes in.</div><div class="why"><b>Reframing</b>Shield becomes style. Peak of the feeling.</div></div>
+      <div class="scene"><div class="tc">15–20s</div><div><span class="lab">PICTURE</span>Both board the sunlit bus. End frame: <span class="hl">yellow tube + sun mark</span>.</div><div><span class="lab">SOUND</span>Sung: "Dhoop mein, bina dupatta."</div><div class="why"><b>Peak-end</b>Brand and warmth together at the close.</div></div>
+    </div>
+  </div>
+</div>
+<p class="note">Rough layout. Posters are type-only, coloured from the brand kit, so 500 takes still look like a catalogue rather than a spreadsheet. The same page in "Test" mode shows a pasted ad with its score, flags on the timeline, and "Rewrite with these fixes".</p>
+</div>
+</body>
+</html>
