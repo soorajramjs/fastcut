@@ -43,7 +43,7 @@ export default function Home() {
           <div><span className="lbl">03</span><b>Your takes</b><p>Ideas that leave the clichés out, each written second by second, with the reason behind every beat.</p></div>
           <div><span className="lbl">04</span><b>Test any ad</b><p>Score your own ad next to a rival&apos;s, see where it loses people, and rewrite it with the fixes.</p></div>
         </div>
-        <div className="byline"><span><b>Fastcut</b> · built by <b>Sooraj Ram</b></span><Link href="/about">Why this exists →</Link></div>
+        <div className="byline"><span><b>Fastcut</b> · built by <b><a href="https://github.com/soorajramjs" target="_blank" rel="me noopener" style={{ textDecoration: "underline" }}>Sooraj Ram</a></b> · <a href="https://www.linkedin.com/in/sooraj-ram-4a206a162" target="_blank" rel="me noopener" style={{ textDecoration: "underline" }}>LinkedIn</a> · <a href="https://medium.com/@nytt_liv" target="_blank" rel="me noopener" style={{ textDecoration: "underline" }}>Medium</a></span><Link href="/about">Why this exists →</Link></div>
       </div>
     </>
   );
